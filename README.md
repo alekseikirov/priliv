@@ -9,3 +9,4 @@
 - `index.html` — приложение целиком
 - `sw.js` — офлайн-режим; при изменении списка файлов увеличьте номер в `CACHE`
 - `manifest.webmanifest`, `icons/` — установка на домашний экран
+- `voice/` — голосовые подсказки. Голос синтетический, создан моделью [Qwen3-TTS](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign) (Apache 2.0)

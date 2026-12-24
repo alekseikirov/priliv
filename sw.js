@@ -1,8 +1,9 @@
 // Офлайн-режим: приложение открывается из кэша, а свежая версия подтягивается в фоне
 // и появляется при следующем запуске.
-const CACHE='priliv-v2';
-const FILES=['./','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/apple-touch-icon.png'];
-const FONT='https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400..600&display=swap';
+const CACHE='priliv-v3';
+const FILES=['./','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/apple-touch-icon.png',
+  ...['prep','in','more','hold','out','done'].map(k=>`voice/${k}.mp3`)];
+const FONT='https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..600&display=swap';
 
 async function saveFonts(cache){
   const css=await fetch(FONT);if(!css.ok)return;

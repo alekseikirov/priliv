@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400..600&display=swap" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..600&display=swap" crossorigin>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f7f1e6,#1f2b2e);--bg2:light-dark(#e6ddd2,#161d22);--ink:light-dark(#2f4147,#e9e4da);--box:light-dark(#fdfbf6,#293840);--water:light-dark(#97c4c7,#86b3b8);--water2:light-dark(#6b9fae,#56899b);--on:light-dark(#14272c,#081114);--dot:light-dark(#cf7f56,#e2a27e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -21,6 +21,7 @@ main{min-height:calc(100vh - 90px);min-height:calc(100dvh - 90px);max-width:1040
 .face{position:absolute;inset:0;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px}
 #wet{background:linear-gradient(var(--water),var(--water2));color:var(--on);clip-path:inset(65% 0 0 0)}
 h1,h2,.face b,.face i{font-weight:480;letter-spacing:-.045em;word-spacing:.04em}
+h1,h2,.face b{font-style:italic}
 .face b{font-size:12cqw;line-height:1}
 .face i{font-style:normal;font-size:30cqw;line-height:1.05;font-variant-numeric:tabular-nums}
 .face i:empty{display:none}
@@ -36,7 +37,7 @@ button{font:inherit;letter-spacing:inherit;font-weight:500;color:var(--ink);min-
 button[aria-pressed=true],#go{background:var(--ink);color:var(--bg)}
 button:focus-visible{outline:3px solid var(--dot);outline-offset:3px}
 fieldset:disabled{opacity:.45}fieldset:disabled button{cursor:default}
-.main{margin-top:16px}.main button{min-height:56px;font-size:19px}.main #stop{flex:none;padding:0 22px}
+.main{margin-top:16px}.main button{min-height:56px;font-size:19px}
 [hidden]{display:none!important}
 #log{margin-top:16px}#inst{margin-top:16px}#inst button{width:100%}#how{margin:12px 0 0;padding-left:22px}#how li{margin-top:4px}.note{font-size:15px;margin-top:8px}
 #about{background:var(--box)}
@@ -62,7 +63,7 @@ article p+p{margin-top:8px}
 <fieldset id="setT"><legend>Техника</legend><div class="row" id="tech"></div></fieldset>
 <fieldset id="setP"><legend>Секунд на каждую фазу</legend><div class="row" id="pace"></div></fieldset>
 <fieldset id="setM"><legend>Длительность, минут</legend><div class="row" id="mins"></div></fieldset>
-<fieldset><legend>Подсказки</legend><div class="row"><button id="snd" type="button">Звук</button><button id="voc" type="button">Голос</button><button id="vib" type="button">Вибрация</button></div><p class="note" id="novoice" role="status" hidden>Русский голос на этом устройстве не найден. Его можно добавить в настройках озвучивания текста.</p></fieldset>
+<fieldset><legend>Подсказки</legend><div class="row"><button id="snd" type="button">Звук</button><button id="voc" type="button">Голос</button><button id="vib" type="button">Вибрация</button></div></fieldset>
 <p id="log"></p>
 <div id="inst" hidden><button id="add" type="button" aria-expanded="false">Установить на телефон</button><ol id="how" hidden></ol></div>
 <p class="note"><span id="tip">Если удобнее, выдыхайте через нос. </span>Закружилась голова — остановитесь и дышите как обычно. Не занимайтесь за рулём и в воде.</p>
@@ -82,17 +83,17 @@ const $=id=>document.getElementById(id);
 const IN=[180],HOLD=[60],OUT=[90,80,90];
 const TECH={
   box:{btn:'Квадрат',name:'Дыхание по квадрату',about:'Она поднимается на вдохе и уходит на выдохе',paced:true,phases:P=>[
-    {n:'Вдох',sub:'Спокойно, через нос',s:P,y:[0,1],x:[0,0],v:IN},
-    {n:'Задержка',sub:'Воздух внутри, плечи расслаблены',s:P,y:[1,1],x:[0,1],v:HOLD},
-    {n:'Выдох',sub:'Плавно, через рот',s:P,y:[1,0],x:[1,1],v:OUT},
-    {n:'Задержка',sub:'Лёгкие пустые, не вдыхайте',say:'Задержка, лёгкие пустые',s:P,y:[0,0],x:[1,0],v:HOLD}]},
+    {n:'Вдох',clip:'in',sub:'Спокойно, через нос',s:P,y:[0,1],x:[0,0],v:IN},
+    {n:'Задержка',clip:'hold',sub:'Воздух внутри, плечи расслаблены',s:P,y:[1,1],x:[0,1],v:HOLD},
+    {n:'Выдох',clip:'out',sub:'Плавно, через рот',s:P,y:[1,0],x:[1,1],v:OUT},
+    {n:'Задержка',clip:'hold',sub:'Лёгкие пустые, не вдыхайте',say:'Задержка, лёгкие пустые',s:P,y:[0,0],x:[1,0],v:HOLD}]},
   sigh:{btn:'Вздох',name:'Циклический вздох',about:'Вдох, короткий довдох и длинный выдох',phases:()=>[
-    {n:'Вдох',sub:'Через нос',s:3,y:[0,.75],x:[0,0],v:IN},
-    {n:'Ещё вдох',word:'Ещё',sub:'Коротко, через нос',s:1,y:[.75,1],x:[0,0],v:HOLD},
-    {n:'Выдох',sub:'Долго и плавно, через рот',s:6,y:[1,0],x:[0,0],v:OUT}]},
+    {n:'Вдох',clip:'in',sub:'Через нос',s:3,y:[0,.75],x:[0,0],v:IN},
+    {n:'Ещё вдох',clip:'more',sub:'Коротко, через нос',s:1,y:[.75,1],x:[0,0],v:HOLD},
+    {n:'Выдох',clip:'out',sub:'Долго и плавно, через рот',s:6,y:[1,0],x:[0,0],v:OUT}]},
   even:{btn:'Ровное',name:'Ровное дыхание',about:'Вдох и выдох по 5 секунд, без задержек',nose:true,phases:()=>[
-    {n:'Вдох',sub:'Спокойно, через нос',s:5,y:[0,1],x:[0,0],v:IN},
-    {n:'Выдох',sub:'Плавно, через нос',s:5,y:[1,0],x:[0,0],v:OUT}]}
+    {n:'Вдох',clip:'in',sub:'Спокойно, через нос',s:5,y:[0,1],x:[0,0],v:IN},
+    {n:'Выдох',clip:'out',sub:'Плавно, через нос',s:5,y:[1,0],x:[0,0],v:OUT}]}
 };
 const READY=3; // секунд подготовки
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
@@ -129,23 +130,26 @@ function tone(f,q){
   const o=[1,1.5].map((k,i)=>{const x=ac.createOscillator(),v=ac.createGain();v.gain.value=i?.3:1;x.frequency.setValueAtTime(a*k,n);x.frequency.exponentialRampToValueAtTime(b*k,n+left);x.connect(v).connect(g);x.start(n);x.stop(n+left+.1);return x});
   voice={g,o};
 }
-function wakeAudio(){if(!set.snd)return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume();if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}}
-function cue(f,q){tone(f,q);speak(f.word||f.n,f.s<2?1.3:1);if(set.vib&&canVib)navigator.vibrate(f.v)}
+function wakeAudio(){if(!set.snd&&!set.voice)return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume();if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}preload()}
+function cue(f,q){tone(f,q);speak(f.clip);if(set.vib&&canVib)navigator.vibrate(f.v)}
 
-// ---- голос: русский голос устройства, по возможности работающий без интернета
-const tts=window.speechSynthesis;let phrase=null,since=0,next=null;
-function ruVoice(){const l=tts.getVoices().filter(v=>/^ru/i.test(v.lang));return l.find(v=>v.localService&&v.default)||l.find(v=>v.localService)||l[0]}
-// cancel() не вызываем: от него речь в Chrome может зависнуть. Новая фраза ждёт, пока договорит предыдущая
-function quiet(){next=null}
-function speak(text,rate=1){
-  if(!set.voice||!tts)return;
-  if(phrase&&performance.now()-since<4000){next=[text,rate];return}
-  next=null;
-  const u=new SpeechSynthesisUtterance(text),v=ruVoice();u.lang='ru-RU';u.rate=rate;if(v)u.voice=v;
-  u.onend=u.onerror=()=>{if(phrase!==u)return;phrase=null;if(next)speak(...next)};
-  phrase=u;since=performance.now();tts.speak(u);
+// ---- голос: шесть записанных фраз из папки voice, работают без интернета
+const SAY=['prep','in','more','hold','out','done'],files={},clips={};let said=null,turn=0;
+// файл скачиваем заранее, а расшифровать его можно только после нажатия, когда звук уже разрешён
+const file=k=>files[k]??=fetch(`voice/${k}.mp3`).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).catch(e=>{delete files[k];throw e});
+const clip=k=>clips[k]??=file(k).then(b=>ac.decodeAudioData(b.slice(0))).catch(e=>{delete clips[k];throw e});
+function preload(){if(set.voice)for(const k of SAY)(ac?clip:file)(k).catch(()=>{})}
+function quiet(){turn++;if(!said)return;const{s,g}=said,n=ac.currentTime;said=null;g.gain.setTargetAtTime(0,n,.04);s.stop(n+.3)}
+async function speak(k){
+  if(!set.voice||!ac)return;
+  quiet();const my=turn,from=performance.now();
+  try{
+    const b=await clip(k);
+    if(my!==turn||performance.now()-from>900)return; // опоздавшая фраза только собьёт с ритма
+    const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.connect(g).connect(ac.destination);s.start();
+    said={s,g};s.onended=()=>{if(said?.s===s)said=null};
+  }catch{}
 }
-function voiceNote(){$('novoice').hidden=!(tts&&set.voice&&tts.getVoices().length&&!ruVoice())}
 
 // ---- экран не гаснет, пока идёт упражнение
 async function hold(on){try{if(on){const l=await navigator.wakeLock.request('screen');if(state==='run')lock=l;else l.release()}else{lock?.release();lock=null}}catch{}}
@@ -170,15 +174,14 @@ function record(sec){
   const d=load('priliv_log',{}),k=today(),r=d[k]||{n:0,s:0};r.n++;r.s+=Math.floor(sec);d[k]=r;save('priliv_log',d);
 }
 function finish(sec){
-  cancelAnimationFrame(raf);hush();quiet();state='done';if(sec>=total())speak('Готово');hold(false);record(sec);
+  cancelAnimationFrame(raf);hush();quiet();state='done';if(sec>=total())speak('done');hold(false);record(sec);
   doneText=sec>=10?'Вы дышали '+mmss(sec):'Можно начать снова';
   if(sec>=total()&&set.vib&&canVib)navigator.vibrate([200,100,200]);
   $('live').textContent='Упражнение закончено';ui();
 }
 function run(){
   wakeAudio();
-  // первая фраза звучит прямо по нажатию: иначе iPhone не разрешит голос дальше
-  if(state!=='pause'){time=0;scrollTo(0,0);speak('Приготовьтесь')}
+  if(state!=='pause'){time=0;scrollTo(0,0);speak('prep')}
   state='run';phase=-2;last=performance.now();hold(true);ui();raf=requestAnimationFrame(tick)}
 function pause(){cancelAnimationFrame(raf);hush();quiet();state='pause';hold(false);$('live').textContent='На паузе';ui()}
 
@@ -194,7 +197,7 @@ function ui(){
   }
   if(!$('tech').children.length)$('tech').innerHTML=Object.entries(TECH).map(([k,t])=>`<button type="button" id="tech-${k}" data-k="${k}">${t.btn}</button>`).join('');
   for(const b of $('tech').children)b.setAttribute('aria-pressed',b.dataset.k===set.tech);
-  $('snd').setAttribute('aria-pressed',set.snd);$('voc').setAttribute('aria-pressed',set.voice);$('voc').hidden=!tts;voiceNote();$('vib').setAttribute('aria-pressed',set.vib);$('vib').hidden=!canVib;
+  $('snd').setAttribute('aria-pressed',set.snd);$('voc').setAttribute('aria-pressed',set.voice);$('vib').setAttribute('aria-pressed',set.vib);$('vib').hidden=!canVib;
   if(!busy){
     $('sum').textContent=`${TECH[set.tech].name}: ${plural(cycles(),'цикл','цикла','циклов')}, ${mmss(total())}`;
     water(.35,0);state==='done'?face('Готово','',doneText):face('Дышите с водой','',TECH[set.tech].about);
@@ -205,13 +208,12 @@ function ui(){
 for(const id of['pace','mins'])$(id).addEventListener('click',e=>{const v=+e.target.dataset.v;if(!v)return;set[id]=v;save('priliv_set',set);state='idle';ui()});
 $('tech').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;set.tech=k;save('priliv_set',set);state='idle';ui()});
 $('snd').onclick=()=>{set.snd=!set.snd;save('priliv_set',set);wakeAudio();if(state==='run'&&time>=READY){const w=where(time-READY);tone(w.f,w.q)}ui()};
-$('voc').onclick=()=>{set.voice=!set.voice;save('priliv_set',set);set.voice?speak('Вдох'):quiet();ui()};
-tts?.addEventListener?.('voiceschanged',voiceNote);
+$('voc').onclick=()=>{set.voice=!set.voice;save('priliv_set',set);wakeAudio();set.voice?speak('in'):quiet();ui()};
 $('vib').onclick=()=>{set.vib=!set.vib;save('priliv_set',set);if(set.vib)navigator.vibrate(60);ui()};
 $('go').onclick=()=>state==='run'?pause():run();
 $('stop').onclick=()=>finish(Math.max(0,time-READY));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='run')pause()});
-ui();
+ui();preload();
 
 // ---- установка на домашний экран и работа без интернета
 const alone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
