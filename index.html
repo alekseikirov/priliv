@@ -52,7 +52,8 @@ main{min-height:100vh;min-height:100dvh;max-width:1040px;margin:auto;padding:max
 body:not(.busy) .face{padding:4% 6%}
 body:not(.busy) .face::after{content:"";order:-1;flex:none;width:17cqw;height:17cqw;margin-bottom:3.500cqw;border-radius:50%;background:var(--play) 54% 50%/56% no-repeat,var(--cta);box-shadow:var(--ctash)}
 body.done .face::after{background:var(--again) 50% 50%/58% no-repeat,var(--cta)}
-.face span{font-size:max(min(16px,6.4cqw),4.1cqw);margin-top:8px;max-width:30ch;text-wrap:balance}
+/* переносы в текстах техник заданы вручную: всегда три строки, без скачка при переключении */
+.face span{white-space:pre-line;font-size:max(min(16px,6.4cqw),4.1cqw);margin-top:8px;max-width:30ch;text-wrap:balance}
 #dot{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;left:0;top:100%;z-index:2;background:radial-gradient(circle at 34% 28%,#fff,var(--dot) 48%,var(--dot2));box-shadow:0 0 0 4px var(--halo),0 6px 14px -2px var(--dotsh)}
 section{width:min(100%,460px)}
 p{margin:0}
@@ -112,16 +113,16 @@ const $=id=>document.getElementById(id);
 // Фаза: название, подсказка, секунды, уровень воды и положение точки по горизонтали [от, до], вибрация
 const IN=[180],HOLD=[60],OUT=[90,80,90];
 const TECH={
-  box:{btn:'Квадрат',name:'Дыхание по квадрату',about:'Подойдёт, чтобы собраться перед важным делом или сделать паузу в работе',paced:true,phases:P=>[
+  box:{btn:'Квадрат',name:'Дыхание по квадрату',about:'Подойдёт, чтобы собраться\nперед важным делом\nили сделать паузу в работе',paced:true,phases:P=>[
     {n:'Вдох',clip:'in',sub:'Спокойно, через нос',s:P,y:[0,1],x:[0,0],v:IN},
     {n:'Задержка',clip:'hold',sub:'Воздух внутри, плечи расслаблены',s:P,y:[1,1],x:[0,1],v:HOLD},
     {n:'Выдох',clip:'out',sub:'Плавно, через рот',s:P,y:[1,0],x:[1,1],v:OUT},
     {n:'Задержка',clip:'hold',sub:'Лёгкие пустые, не вдыхайте',say:'Задержка, лёгкие пустые',s:P,y:[0,0],x:[1,0],v:HOLD}]},
-  sigh:{btn:'Вздох',name:'Циклический вздох',about:'Подойдёт, когда хочется сбросить напряжение и успокоиться',phases:()=>[
+  sigh:{btn:'Вздох',name:'Циклический вздох',about:'Подойдёт, когда хочется\nсбросить напряжение\nи успокоиться',phases:()=>[
     {n:'Вдох',clip:'in',sub:'Через нос',s:3,y:[0,.75],x:[0,0],v:IN},
     {n:'Ещё вдох',clip:'more',sub:'Коротко, через нос',s:1,y:[.75,1],x:[0,0],v:HOLD},
     {n:'Выдох',clip:'out',sub:'Долго и плавно, через рот',s:6,y:[1,0],x:[0,0],v:OUT}]},
-  even:{btn:'Ровное',name:'Ровное дыхание',about:'Подойдёт для ежедневной практики и тем, кому неприятно задерживать дыхание',nose:true,phases:()=>[
+  even:{btn:'Ровное',name:'Ровное дыхание',about:'Подойдёт для ежедневной\nпрактики: спокойный ритм\nбез задержек дыхания',nose:true,phases:()=>[
     {n:'Вдох',clip:'in',sub:'Спокойно, через нос',s:5,y:[0,1],x:[0,0],v:IN},
     {n:'Выдох',clip:'out',sub:'Плавно, через нос',s:5,y:[1,0],x:[0,0],v:OUT}]}
 };
