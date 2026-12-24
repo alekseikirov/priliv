@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <title>Прилив</title>
-<meta name="claude:search" content="Тренажёр дыхания по квадрату (box breathing) на русском. Человек выбирает темп и длительность, нажимает «Начать» и дышит вслед за водой, которая поднимается на вдохе и уходит на выдохе. Крупный квадрат с отсчётом, персиковый фон и тёмно-бирюзовая вода.">
+<meta name="claude:search" content="Тренажёр дыхания на русском: по квадрату (box breathing), циклический вздох и ровное дыхание 5-5. Человек выбирает технику и длительность, нажимает «Начать» и дышит вслед за водой, которая поднимается на вдохе и уходит на выдохе. Внизу описано, зачем нужна каждая техника. Крупный квадрат с отсчётом, персиковый фон и тёмно-бирюзовая вода.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Дыхание по квадрату: вода поднимается на вдохе и уходит на выдохе">
+<meta name="description" content="Дыхательные упражнения: вода поднимается на вдохе и уходит на выдохе">
 <meta name="theme-color" content="#f6b48f" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c2b34" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -16,7 +16,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{min-height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip}
-main{min-height:100vh;min-height:100dvh;max-width:1040px;margin:auto;padding:max(24px,env(safe-area-inset-top)) max(5vw,16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(5vw,16px,env(safe-area-inset-left));display:grid;gap:24px clamp(32px,6vw,80px);align-content:center;justify-items:center}
+main{min-height:calc(100vh - 90px);min-height:calc(100dvh - 90px);max-width:1040px;margin:auto;padding:max(24px,env(safe-area-inset-top)) max(5vw,16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(5vw,16px,env(safe-area-inset-left));display:grid;gap:24px clamp(32px,6vw,80px);align-content:center;justify-items:center}
 #box{position:relative;width:min(100%,56vh,460px);aspect-ratio:1;border-radius:28px;background:var(--box)}
 .face{position:absolute;inset:0;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px}
 #wet{background:var(--water);color:var(--on);clip-path:inset(65% 0 0 0)}
@@ -38,8 +38,12 @@ fieldset:disabled{opacity:.45}fieldset:disabled button{cursor:default}
 .main{margin-top:16px}.main button{min-height:56px;font-size:18px}#go{flex:2}
 [hidden]{display:none!important}
 #log{margin-top:16px}#inst{margin-top:16px}#inst button{width:100%}#how{margin:12px 0 0;padding-left:22px}#how li{margin-top:4px}.note{font-size:14px;margin-top:8px}
+#about{background:var(--box)}
+#about>div{max-width:1040px;margin:auto;padding:36px max(5vw,16px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(5vw,16px,env(safe-area-inset-left));display:grid;gap:28px clamp(24px,4vw,48px)}
+h2{font-size:26px;line-height:1.1;font-weight:600;margin:0}h3{font-size:19px;line-height:1.2;font-weight:600;margin:0 0 8px}
+article p+p{margin-top:8px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(min-width:820px){main{grid-template-columns:1fr 1fr}#box{justify-self:end;width:min(100%,76vh,460px)}section{justify-self:start;max-width:380px}}
+@media(min-width:820px){#about>div{grid-template-columns:repeat(3,1fr)}h2{grid-column:1/-1}main{grid-template-columns:1fr 1fr}#box{justify-self:end;width:min(100%,76vh,460px)}section{justify-self:start;max-width:380px}}
 </style></head><body>
 <main>
 <div id="box" aria-hidden="true"><div class="face" id="dry"><b></b><i></i><span></span></div><div class="face" id="wet"><b></b><i></i><span></span></div><div id="dot"></div></div>
@@ -47,30 +51,58 @@ fieldset:disabled{opacity:.45}fieldset:disabled button{cursor:default}
 <h1>Прилив</h1>
 <p id="sum"></p>
 <div class="row main"><button id="go" type="button">Начать</button><button id="stop" type="button" hidden>Закончить</button></div>
+<fieldset id="setT"><legend>Техника</legend><div class="row" id="tech"></div></fieldset>
 <fieldset id="setP"><legend>Секунд на каждую фазу</legend><div class="row" id="pace"></div></fieldset>
 <fieldset id="setM"><legend>Длительность, минут</legend><div class="row" id="mins"></div></fieldset>
 <fieldset><legend>Подсказки</legend><div class="row"><button id="snd" type="button">Звук</button><button id="vib" type="button">Вибрация</button></div></fieldset>
 <p id="log"></p>
 <div id="inst" hidden><button id="add" type="button" aria-expanded="false">Установить на телефон</button><ol id="how" hidden></ol></div>
-<p class="note">Если удобнее, выдыхайте через нос. Закружилась голова — остановитесь и дышите как обычно. Не занимайтесь за рулём и в воде.</p>
+<p class="note"><span id="tip">Если удобнее, выдыхайте через нос. </span>Закружилась голова — остановитесь и дышите как обычно. Не занимайтесь за рулём и в воде.</p>
 </section>
 <div class="sr" id="live" aria-live="assertive"></div>
 </main>
+<div id="about"><div>
+<h2>Какую технику выбрать</h2>
+<article><h3>Квадрат</h3><p>Вдох, задержка, выдох и снова задержка, все одинаковой длины. Ровный счёт занимает внимание и помогает отвлечься от лишних мыслей.</p><p>Подойдёт, чтобы собраться перед важным делом или сделать паузу в работе. Если задержки даются тяжело, начните с 3 секунд.</p></article>
+<article><h3>Вздох</h3><p>Циклический вздох: вдох носом, короткий довдох и длинный выдох ртом. Похоже на обычный вздох облегчения, только медленнее.</p><p>Подойдёт, когда хочется сбросить напряжение и успокоиться. Довдох делайте мягко, без усилия.</p></article>
+<article><h3>Ровное</h3><p>Вдох 5 секунд и выдох 5 секунд, без задержек. Получается 6 спокойных дыханий в минуту.</p><p>Подойдёт для ежедневной практики и тем, кому неприятно задерживать дыхание. Не старайтесь вдохнуть как можно глубже.</p></article>
+</div></div>
 <script>
 {
 const $=id=>document.getElementById(id);
-const PHASES=[['Вдох','Спокойно, через нос'],['Задержка','Воздух внутри, плечи расслаблены'],['Выдох','Плавно, через рот'],['Задержка','Лёгкие пустые, не вдыхайте']];
+// Фаза: название, подсказка, секунды, уровень воды и положение точки по горизонтали [от, до], вибрация
+const IN=[180],HOLD=[60],OUT=[90,80,90];
+const TECH={
+  box:{btn:'Квадрат',name:'Дыхание по квадрату',about:'Она поднимается на вдохе и уходит на выдохе',paced:true,phases:P=>[
+    {n:'Вдох',sub:'Спокойно, через нос',s:P,y:[0,1],x:[0,0],v:IN},
+    {n:'Задержка',sub:'Воздух внутри, плечи расслаблены',s:P,y:[1,1],x:[0,1],v:HOLD},
+    {n:'Выдох',sub:'Плавно, через рот',s:P,y:[1,0],x:[1,1],v:OUT},
+    {n:'Задержка',sub:'Лёгкие пустые, не вдыхайте',say:'Задержка, лёгкие пустые',s:P,y:[0,0],x:[1,0],v:HOLD}]},
+  sigh:{btn:'Вздох',name:'Циклический вздох',about:'Вдох, короткий довдох и длинный выдох',phases:()=>[
+    {n:'Вдох',sub:'Через нос',s:3,y:[0,.75],x:[0,0],v:IN},
+    {n:'Ещё вдох',sub:'Коротко, через нос',s:1,y:[.75,1],x:[0,0],v:HOLD},
+    {n:'Выдох',sub:'Долго и плавно, через рот',s:6,y:[1,0],x:[0,0],v:OUT}]},
+  even:{btn:'Ровное',name:'Ровное дыхание',about:'Вдох и выдох по 5 секунд, без задержек',nose:true,phases:()=>[
+    {n:'Вдох',sub:'Спокойно, через нос',s:5,y:[0,1],x:[0,0],v:IN},
+    {n:'Выдох',sub:'Плавно, через нос',s:5,y:[1,0],x:[0,0],v:OUT}]}
+};
 const READY=3; // секунд подготовки
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-const set={pace:4,mins:2,snd:false,vib:false,...load('priliv_set',{})};
+const set={tech:'box',pace:4,mins:2,snd:false,vib:false,...load('priliv_set',{})};
+if(!TECH[set.tech])set.tech='box';
+const phases=()=>TECH[set.tech].phases(set.pace);
+const cycle=()=>phases().reduce((a,f)=>a+f.s,0);
+// где мы сейчас: номер фазы, сама фаза и сколько секунд в ней прошло
+function where(t){const l=phases();let q=t%cycle(),p=0;while(p<l.length-1&&q>=l[p].s)q-=l[p++].s;return{p,f:l[p],q}}
+const ease=f=>(1-Math.cos(Math.PI*f))/2,mid=([a,b],e)=>a+(b-a)*e;
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 const canVib='vibrate' in navigator&&matchMedia('(pointer: coarse)').matches;
 
 // state: idle | run | pause | done; time — прошедшие секунды вместе с подготовкой
 let state='idle',time=0,last=0,raf=0,phase=-2,lock=null,doneText='';
-const cycles=()=>Math.max(1,Math.round(set.mins*60/(set.pace*4)));
-const total=()=>cycles()*set.pace*4;
+const cycles=()=>Math.max(1,Math.round(set.mins*60/cycle()));
+const total=()=>cycles()*cycle();
 const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const plural=(n,a,b,c)=>n+' '+(n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -78,18 +110,19 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+
 function face(b,i,s){for(const id of['dry','wet']){const e=$(id).children;[b,i,s].forEach((t,n)=>{if(e[n].textContent!==String(t))e[n].textContent=t})}}
 function water(level,x){$('wet').style.clipPath=`inset(${(1-level)*100}% 0 0 0)`;$('dot').style.left=x*100+'%';$('dot').style.top=(1-level)*100+'%'}
 
-// ---- звук: на вдохе тон поднимается, на выдохе опускается, на задержках тишина
+// ---- звук: высота тона следует за уровнем воды, на задержках тишина
 let ac=null,voice=null;
 function hush(){if(!voice)return;const{g,o}=voice,n=ac.currentTime;g.gain.cancelScheduledValues(n);g.gain.setTargetAtTime(0,n,.08);o.forEach(x=>x.stop(n+.6));voice=null}
-function tone(p,left){
-  hush();if(!set.snd||!ac||p%2||left<.3)return;
-  const n=ac.currentTime,g=ac.createGain(),[a,b]=p?[220,146.8]:[146.8,220];
+function tone(f,q){
+  const left=f.s-q;
+  hush();if(!set.snd||!ac||f.y[0]===f.y[1]||left<.3)return;
+  const hz=y=>146.8*1.5**y,n=ac.currentTime,g=ac.createGain(),a=hz(mid(f.y,ease(q/f.s))),b=hz(f.y[1]);
   g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.16,n+left*.35);g.gain.linearRampToValueAtTime(0,n+left);g.connect(ac.destination);
   const o=[1,1.5].map((k,i)=>{const x=ac.createOscillator(),v=ac.createGain();v.gain.value=i?.3:1;x.frequency.setValueAtTime(a*k,n);x.frequency.exponentialRampToValueAtTime(b*k,n+left);x.connect(v).connect(g);x.start(n);x.stop(n+left+.1);return x});
   voice={g,o};
 }
 function wakeAudio(){if(!set.snd)return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume();if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}}
-function cue(p,left){tone(p,left);if(set.vib&&canVib)navigator.vibrate([[180],[60],[90,80,90],[60]][p])}
+function cue(f,q){tone(f,q);if(set.vib&&canVib)navigator.vibrate(f.v)}
 
 // ---- экран не гаснет, пока идёт упражнение
 async function hold(on){try{if(on){const l=await navigator.wakeLock.request('screen');if(state==='run')lock=l;else l.release()}else{lock?.release();lock=null}}catch{}}
@@ -97,14 +130,12 @@ async function hold(on){try{if(on){const l=await navigator.wakeLock.request('scr
 function draw(){
   const t=time-READY;
   if(t<0){face('Приготовьтесь',Math.ceil(-t),'Выдохните');water(0,0);return}
-  const P=set.pace,p=Math.floor(t/P)%4,q=t%P;
-  let f=q/P;if(calm.matches)f=Math.floor(q)/P;
-  const e=(1-Math.cos(Math.PI*f))/2;
-  water([e,1,1-e,0][p],[0,e,1,1-e][p]);
+  const{p,f,q}=where(t),e=ease((calm.matches?Math.floor(q):q)/f.s);
+  water(mid(f.y,e),mid(f.x,e));
   if(calm.matches)$('dot').hidden=true;
-  face(PHASES[p][0],Math.ceil(P-q),PHASES[p][1]);
-  $('sum').textContent=`Цикл ${Math.floor(t/P/4)+1} из ${cycles()}, осталось ${mmss(Math.ceil(total()-t))}`;
-  if(p!==phase){phase=p;cue(p,P-q);$('live').textContent=PHASES[p][0]+(p===3?', лёгкие пустые':'')}
+  face(f.n,Math.ceil(f.s-q),f.sub);
+  $('sum').textContent=`Цикл ${Math.floor(t/cycle())+1} из ${cycles()}, осталось ${mmss(Math.ceil(total()-t))}`;
+  if(p!==phase){phase=p;cue(f,q);$('live').textContent=f.say||f.n}
 }
 function tick(now){
   if(state!=='run')return;
@@ -127,22 +158,25 @@ function pause(){cancelAnimationFrame(raf);hush();state='pause';hold(false);$('l
 
 function ui(){
   const busy=state==='run'||state==='pause';
-  $('setP').disabled=$('setM').disabled=busy;$('stop').hidden=!busy;
+  $('setT').disabled=$('setP').disabled=$('setM').disabled=busy;$('setP').hidden=!TECH[set.tech].paced;$('tip').hidden=!!TECH[set.tech].nose;$('stop').hidden=!busy;
   $('go').textContent={idle:'Начать',run:'Пауза',pause:'Продолжить',done:'Ещё раз'}[state];
   for(const[id,vals,key]of[['pace',[3,4,5,6],'pace'],['mins',[1,2,3,5,10],'mins']]){
     if(!$(id).children.length)$(id).innerHTML=vals.map(v=>`<button type="button" id="${id}${v}" data-v="${v}">${v}</button>`).join('');
     for(const b of $(id).children)b.setAttribute('aria-pressed',+b.dataset.v===set[key]);
   }
+  if(!$('tech').children.length)$('tech').innerHTML=Object.entries(TECH).map(([k,t])=>`<button type="button" id="tech-${k}" data-k="${k}">${t.btn}</button>`).join('');
+  for(const b of $('tech').children)b.setAttribute('aria-pressed',b.dataset.k===set.tech);
   $('snd').setAttribute('aria-pressed',set.snd);$('vib').setAttribute('aria-pressed',set.vib);$('vib').hidden=!canVib;
   if(!busy){
-    $('sum').textContent=`Дыхание по квадрату: ${plural(cycles(),'цикл','цикла','циклов')}, ${mmss(total())}`;
-    water(.35,0);state==='done'?face('Готово','',doneText):face('Дышите с водой','','Она поднимается на вдохе и уходит на выдохе');
+    $('sum').textContent=`${TECH[set.tech].name}: ${plural(cycles(),'цикл','цикла','циклов')}, ${mmss(total())}`;
+    water(.35,0);state==='done'?face('Готово','',doneText):face('Дышите с водой','',TECH[set.tech].about);
   }
   const r=load('priliv_log',{})[today()];
   $('log').textContent=r?`Сегодня: ${plural(r.n,'сессия','сессии','сессий')}, ${mmss(r.s)}`:'Сегодня вы ещё не занимались';
 }
 for(const id of['pace','mins'])$(id).addEventListener('click',e=>{const v=+e.target.dataset.v;if(!v)return;set[id]=v;save('priliv_set',set);state='idle';ui()});
-$('snd').onclick=()=>{set.snd=!set.snd;save('priliv_set',set);wakeAudio();const q=(time-READY)%set.pace;if(state==='run'&&time>=READY)tone(phase,set.pace-q);ui()};
+$('tech').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;set.tech=k;save('priliv_set',set);state='idle';ui()});
+$('snd').onclick=()=>{set.snd=!set.snd;save('priliv_set',set);wakeAudio();if(state==='run'&&time>=READY){const w=where(time-READY);tone(w.f,w.q)}ui()};
 $('vib').onclick=()=>{set.vib=!set.vib;save('priliv_set',set);if(set.vib)navigator.vibrate(60);ui()};
 $('go').onclick=()=>state==='run'?pause():run();
 $('stop').onclick=()=>finish(Math.max(0,time-READY));
