@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <title>Прилив</title>
-<meta name="claude:search" content="Тренажёр дыхания на русском: по квадрату (box breathing), циклический вздох и ровное дыхание 5-5. Человек выбирает технику и длительность, нажимает «Начать» и дышит вслед за водой, которая поднимается на вдохе и уходит на выдохе. Внизу описано, зачем нужна каждая техника. Крупный квадрат с отсчётом, персиковый фон и тёмно-бирюзовая вода.">
+<meta name="claude:search" content="Тренажёр дыхания на русском: по квадрату (box breathing), циклический вздох и ровное дыхание 5-5. Человек выбирает технику и длительность, нажимает «Начать» и дышит вслед за водой, которая поднимается на вдохе и уходит на выдохе. Внизу описано, зачем нужна каждая техника. Во время занятия на экране остаются крупный квадрат с отсчётом и кнопки, персиковый фон и тёмно-бирюзовая вода.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Дыхательные упражнения: вода поднимается на вдохе и уходит на выдохе">
 <meta name="theme-color" content="#f6b48f" media="(prefers-color-scheme: light)">
@@ -17,13 +17,13 @@
 html,body{min-height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip}
 main{min-height:calc(100vh - 90px);min-height:calc(100dvh - 90px);max-width:1040px;margin:auto;padding:max(24px,env(safe-area-inset-top)) max(5vw,16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(5vw,16px,env(safe-area-inset-left));display:grid;gap:24px clamp(32px,6vw,80px);align-content:center;justify-items:center}
-#box{position:relative;width:min(100%,56vh,460px);aspect-ratio:1;border-radius:28px;background:var(--box)}
+#box{container-type:size;position:relative;width:min(100%,56vh,460px);aspect-ratio:1;border-radius:28px;background:var(--box)}
 .face{position:absolute;inset:0;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px}
 #wet{background:var(--water);color:var(--on);clip-path:inset(65% 0 0 0)}
-.face b{font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
-.face i{font-style:normal;font-size:clamp(76px,21vw,120px);font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums}
+.face b{font-size:9cqw;font-weight:600;line-height:1.1}
+.face i{font-style:normal;font-size:28cqw;font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums}
 .face i:empty{display:none}
-.face span{font-size:16px;margin-top:8px;max-width:24ch}
+.face span{font-size:max(16px,4.2cqw);margin-top:8px;max-width:24ch}
 #dot{position:absolute;width:24px;height:24px;margin:-12px;border-radius:50%;background:var(--dot);left:0;top:100%;border:3px solid var(--bg)}
 section{width:min(100%,460px)}
 h1{font-size:34px;line-height:1.05;font-weight:600;margin:0 0 4px}
@@ -44,6 +44,13 @@ h2{font-size:26px;line-height:1.1;font-weight:600;margin:0}h3{font-size:19px;lin
 article p+p{margin-top:8px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(min-width:820px){#about>div{grid-template-columns:repeat(3,1fr)}h2{grid-column:1/-1}main{grid-template-columns:1fr 1fr}#box{justify-self:end;width:min(100%,76vh,460px)}section{justify-self:start;max-width:380px}}
+/* экран сессии: только квадрат, счёт циклов и кнопки */
+.busy h1,.busy fieldset,.busy #log,.busy #inst,.busy .note,.busy #about{display:none}
+.busy main{grid-template-columns:minmax(0,1fr);min-height:100vh;min-height:100dvh}
+.busy #box{justify-self:center;width:min(100%,64vh,640px);width:min(100%,64dvh,640px)}
+.busy section{justify-self:center;max-width:460px;text-align:center}
+.busy #sum{font-variant-numeric:tabular-nums}
+@media(max-height:520px) and (min-width:560px){.busy main{grid-template-columns:auto minmax(0,1fr);padding-block:20px}.busy section{align-self:center}.busy #box{width:calc(100vh - 56px);width:calc(100dvh - 56px)}}
 </style></head><body>
 <main>
 <div id="box" aria-hidden="true"><div class="face" id="dry"><b></b><i></i><span></span></div><div class="face" id="wet"><b></b><i></i><span></span></div><div id="dot"></div></div>
@@ -145,7 +152,7 @@ function tick(now){
 }
 function record(sec){
   if(sec<10)return;
-  const d=load('priliv_log',{}),k=today(),r=d[k]||{n:0,s:0};r.n++;r.s+=Math.round(sec);d[k]=r;save('priliv_log',d);
+  const d=load('priliv_log',{}),k=today(),r=d[k]||{n:0,s:0};r.n++;r.s+=Math.floor(sec);d[k]=r;save('priliv_log',d);
 }
 function finish(sec){
   cancelAnimationFrame(raf);hush();state='done';hold(false);record(sec);
@@ -153,11 +160,11 @@ function finish(sec){
   if(sec>=total()&&set.vib&&canVib)navigator.vibrate([200,100,200]);
   $('live').textContent='Упражнение закончено';ui();
 }
-function run(){wakeAudio();if(state!=='pause')time=0;state='run';phase=-2;last=performance.now();hold(true);ui();raf=requestAnimationFrame(tick)}
+function run(){wakeAudio();if(state!=='pause'){time=0;scrollTo(0,0)}state='run';phase=-2;last=performance.now();hold(true);ui();raf=requestAnimationFrame(tick)}
 function pause(){cancelAnimationFrame(raf);hush();state='pause';hold(false);$('live').textContent='На паузе';ui()}
 
 function ui(){
-  const busy=state==='run'||state==='pause';
+  const busy=state==='run'||state==='pause';document.body.classList.toggle('busy',busy);
   $('setT').disabled=$('setP').disabled=$('setM').disabled=busy;$('setP').hidden=!TECH[set.tech].paced;$('tip').hidden=!!TECH[set.tech].nose;$('stop').hidden=!busy;
   $('go').textContent={idle:'Начать',run:'Пауза',pause:'Продолжить',done:'Ещё раз'}[state];
   for(const[id,vals,key]of[['pace',[3,4,5,6],'pace'],['mins',[1,2,3,5,10],'mins']]){
