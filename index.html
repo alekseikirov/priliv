@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Прилив</title>
+<meta name="claude:search" content="Тренажёр дыхания по квадрату (box breathing) на русском. Человек выбирает темп и длительность, нажимает «Начать» и дышит вслед за водой, которая поднимается на вдохе и уходит на выдохе. Крупный квадрат с отсчётом, персиковый фон и тёмно-бирюзовая вода.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Дыхание по квадрату: вода поднимается на вдохе и уходит на выдохе">
+<meta name="theme-color" content="#f6b48f" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c2b34" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&display=swap" crossorigin>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6b48f,#0c2b34);--ink:light-dark(#0b3540,#fbe3d3);--box:light-dark(#fbd3ba,#123c48);--water:light-dark(#0f5563,#e58a63);--on:light-dark(#fff1e6,#0c2b34);--dot:light-dark(#d43d1a,#ffe9b8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+main{min-height:100vh;min-height:100dvh;max-width:1040px;margin:auto;padding:max(24px,env(safe-area-inset-top)) max(5vw,16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(5vw,16px,env(safe-area-inset-left));display:grid;gap:24px clamp(32px,6vw,80px);align-content:center;justify-items:center}
+#box{position:relative;width:min(100%,56vh,460px);aspect-ratio:1;border-radius:28px;background:var(--box)}
+.face{position:absolute;inset:0;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px}
+#wet{background:var(--water);color:var(--on);clip-path:inset(65% 0 0 0)}
+.face b{font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1}
+.face i{font-style:normal;font-size:clamp(76px,21vw,120px);font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums}
+.face i:empty{display:none}
+.face span{font-size:16px;margin-top:8px;max-width:24ch}
+#dot{position:absolute;width:24px;height:24px;margin:-12px;border-radius:50%;background:var(--dot);left:0;top:100%;border:3px solid var(--bg)}
+section{width:min(100%,460px)}
+h1{font-size:34px;line-height:1.05;font-weight:600;margin:0 0 4px}
+p{margin:0}
+fieldset{border:0;padding:0;margin:18px 0 0}
+legend{padding:0;margin-bottom:8px;font-weight:500}
+.row{display:flex;gap:8px}
+button{font:inherit;font-weight:500;color:var(--ink);min-height:46px;border-radius:14px;border:2px solid var(--ink);background:none;cursor:pointer;padding:0 8px;flex:1}
+button[aria-pressed=true],#go{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--dot);outline-offset:3px}
+fieldset:disabled{opacity:.45}fieldset:disabled button{cursor:default}
+.main{margin-top:16px}.main button{min-height:56px;font-size:18px}#go{flex:2}
+[hidden]{display:none!important}
+#log{margin-top:16px}#inst{margin-top:16px}#inst button{width:100%}#how{margin:12px 0 0;padding-left:22px}#how li{margin-top:4px}.note{font-size:14px;margin-top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(min-width:820px){main{grid-template-columns:1fr 1fr}#box{justify-self:end;width:min(100%,76vh,460px)}section{justify-self:start;max-width:380px}}
+</style></head><body>
+<main>
+<div id="box" aria-hidden="true"><div class="face" id="dry"><b></b><i></i><span></span></div><div class="face" id="wet"><b></b><i></i><span></span></div><div id="dot"></div></div>
+<section>
+<h1>Прилив</h1>
+<p id="sum"></p>
+<div class="row main"><button id="go" type="button">Начать</button><button id="stop" type="button" hidden>Закончить</button></div>
+<fieldset id="setP"><legend>Секунд на каждую фазу</legend><div class="row" id="pace"></div></fieldset>
+<fieldset id="setM"><legend>Длительность, минут</legend><div class="row" id="mins"></div></fieldset>
+<fieldset><legend>Подсказки</legend><div class="row"><button id="snd" type="button">Звук</button><button id="vib" type="button">Вибрация</button></div></fieldset>
+<p id="log"></p>
+<div id="inst" hidden><button id="add" type="button" aria-expanded="false">Установить на телефон</button><ol id="how" hidden></ol></div>
+<p class="note">Закружилась голова — остановитесь и дышите как обычно. Не занимайтесь за рулём и в воде.</p>
+</section>
+<div class="sr" id="live" aria-live="assertive"></div>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const PHASES=[['Вдох','Спокойно, через нос'],['Задержка','Воздух внутри, плечи расслаблены'],['Выдох','Медленно, до конца'],['Задержка','Лёгкие пустые, не вдыхайте']];
+const READY=3; // секунд подготовки
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const set={pace:4,mins:2,snd:false,vib:false,...load('priliv_set',{})};
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+const canVib='vibrate' in navigator&&matchMedia('(pointer: coarse)').matches;
+
+// state: idle | run | pause | done; time — прошедшие секунды вместе с подготовкой
+let state='idle',time=0,last=0,raf=0,phase=-2,lock=null,doneText='';
+const cycles=()=>Math.max(1,Math.round(set.mins*60/(set.pace*4)));
+const total=()=>cycles()*set.pace*4;
+const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const plural=(n,a,b,c)=>n+' '+(n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+
+function face(b,i,s){for(const id of['dry','wet']){const e=$(id).children;[b,i,s].forEach((t,n)=>{if(e[n].textContent!==String(t))e[n].textContent=t})}}
+function water(level,x){$('wet').style.clipPath=`inset(${(1-level)*100}% 0 0 0)`;$('dot').style.left=x*100+'%';$('dot').style.top=(1-level)*100+'%'}
+
+// ---- звук: на вдохе тон поднимается, на выдохе опускается, на задержках тишина
+let ac=null,voice=null;
+function hush(){if(!voice)return;const{g,o}=voice,n=ac.currentTime;g.gain.cancelScheduledValues(n);g.gain.setTargetAtTime(0,n,.08);o.forEach(x=>x.stop(n+.6));voice=null}
+function tone(p,left){
+  hush();if(!set.snd||!ac||p%2||left<.3)return;
+  const n=ac.currentTime,g=ac.createGain(),[a,b]=p?[220,146.8]:[146.8,220];
+  g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.16,n+left*.35);g.gain.linearRampToValueAtTime(0,n+left);g.connect(ac.destination);
+  const o=[1,1.5].map((k,i)=>{const x=ac.createOscillator(),v=ac.createGain();v.gain.value=i?.3:1;x.frequency.setValueAtTime(a*k,n);x.frequency.exponentialRampToValueAtTime(b*k,n+left);x.connect(v).connect(g);x.start(n);x.stop(n+left+.1);return x});
+  voice={g,o};
+}
+function wakeAudio(){if(!set.snd)return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume();if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}}
+function cue(p,left){tone(p,left);if(set.vib&&canVib)navigator.vibrate([[180],[60],[90,80,90],[60]][p])}
+
+// ---- экран не гаснет, пока идёт упражнение
+async function hold(on){try{if(on){const l=await navigator.wakeLock.request('screen');if(state==='run')lock=l;else l.release()}else{lock?.release();lock=null}}catch{}}
+
+function draw(){
+  const t=time-READY;
+  if(t<0){face('Приготовьтесь',Math.ceil(-t),'Выдохните');water(0,0);return}
+  const P=set.pace,p=Math.floor(t/P)%4,q=t%P;
+  let f=q/P;if(calm.matches)f=Math.floor(q)/P;
+  const e=(1-Math.cos(Math.PI*f))/2;
+  water([e,1,1-e,0][p],[0,e,1,1-e][p]);
+  if(calm.matches)$('dot').hidden=true;
+  face(PHASES[p][0],Math.ceil(P-q),PHASES[p][1]);
+  $('sum').textContent=`Цикл ${Math.floor(t/P/4)+1} из ${cycles()}, осталось ${mmss(Math.ceil(total()-t))}`;
+  if(p!==phase){phase=p;cue(p,P-q);$('live').textContent=PHASES[p][0]+(p===3?', лёгкие пустые':'')}
+}
+function tick(now){
+  if(state!=='run')return;
+  time+=(now-last)/1000;last=now;
+  if(time-READY>=total())return finish(total());
+  draw();raf=requestAnimationFrame(tick);
+}
+function record(sec){
+  if(sec<10)return;
+  const d=load('priliv_log',{}),k=today(),r=d[k]||{n:0,s:0};r.n++;r.s+=Math.round(sec);d[k]=r;save('priliv_log',d);
+}
+function finish(sec){
+  cancelAnimationFrame(raf);hush();state='done';hold(false);record(sec);
+  doneText=sec>=10?'Вы дышали '+mmss(sec):'Можно начать снова';
+  if(sec>=total()&&set.vib&&canVib)navigator.vibrate([200,100,200]);
+  $('live').textContent='Упражнение закончено';ui();
+}
+function run(){wakeAudio();if(state!=='pause')time=0;state='run';phase=-2;last=performance.now();hold(true);ui();raf=requestAnimationFrame(tick)}
+function pause(){cancelAnimationFrame(raf);hush();state='pause';hold(false);$('live').textContent='На паузе';ui()}
+
+function ui(){
+  const busy=state==='run'||state==='pause';
+  $('setP').disabled=$('setM').disabled=busy;$('stop').hidden=!busy;
+  $('go').textContent={idle:'Начать',run:'Пауза',pause:'Продолжить',done:'Ещё раз'}[state];
+  for(const[id,vals,key]of[['pace',[3,4,5,6],'pace'],['mins',[1,2,3,5,10],'mins']]){
+    if(!$(id).children.length)$(id).innerHTML=vals.map(v=>`<button type="button" id="${id}${v}" data-v="${v}">${v}</button>`).join('');
+    for(const b of $(id).children)b.setAttribute('aria-pressed',+b.dataset.v===set[key]);
+  }
+  $('snd').setAttribute('aria-pressed',set.snd);$('vib').setAttribute('aria-pressed',set.vib);$('vib').hidden=!canVib;
+  if(!busy){
+    $('sum').textContent=`Дыхание по квадрату: ${plural(cycles(),'цикл','цикла','циклов')}, ${mmss(total())}`;
+    water(.35,0);state==='done'?face('Готово','',doneText):face('Дышите с водой','','Она поднимается на вдохе и уходит на выдохе');
+  }
+  const r=load('priliv_log',{})[today()];
+  $('log').textContent=r?`Сегодня: ${plural(r.n,'сессия','сессии','сессий')}, ${mmss(r.s)}`:'Сегодня вы ещё не занимались';
+}
+for(const id of['pace','mins'])$(id).addEventListener('click',e=>{const v=+e.target.dataset.v;if(!v)return;set[id]=v;save('priliv_set',set);state='idle';ui()});
+$('snd').onclick=()=>{set.snd=!set.snd;save('priliv_set',set);wakeAudio();const q=(time-READY)%set.pace;if(state==='run'&&time>=READY)tone(phase,set.pace-q);ui()};
+$('vib').onclick=()=>{set.vib=!set.vib;save('priliv_set',set);if(set.vib)navigator.vibrate(60);ui()};
+$('go').onclick=()=>state==='run'?pause():run();
+$('stop').onclick=()=>finish(Math.max(0,time-READY));
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='run')pause()});
+ui();
+
+// ---- установка на домашний экран и работа без интернета
+const alone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let ask=null;
+function steps(list){$('how').replaceChildren(...list.map(t=>{const li=document.createElement('li');li.textContent=t;return li}))}
+if(!alone&&ios){$('inst').hidden=false;steps(['Нажмите «Поделиться» в браузере','Выберите «На экран “Домой”»','Нажмите «Добавить»'])}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('add').textContent=matchMedia('(pointer: coarse)').matches?'Установить на телефон':'Установить приложение';$('inst').hidden=false});
+addEventListener('appinstalled',()=>{$('inst').hidden=true});
+$('add').onclick=async()=>{
+  if(ask){const a=ask;ask=null;a.prompt();await a.userChoice;$('inst').hidden=true;return}
+  const open=$('how').hidden;$('how').hidden=!open;$('add').setAttribute('aria-expanded',open);
+};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
