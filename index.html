@@ -1,25 +1,25 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <title>Прилив</title>
-<meta name="claude:search" content="Тренажёр дыхания на русском: по квадрату (box breathing), циклический вздох и ровное дыхание 5-5. Человек выбирает технику и длительность, нажимает «Начать» и дышит вслед за водой, которая поднимается на вдохе и уходит на выдохе. Внизу описано, зачем нужна каждая техника. Во время занятия на экране остаются крупный квадрат с отсчётом и кнопки, персиковый фон и тёмно-бирюзовая вода.">
+<meta name="claude:search" content="Тренажёр дыхания на русском: по квадрату (box breathing), циклический вздох и ровное дыхание 5-5. Человек выбирает технику и длительность, нажимает «Начать» и дышит вслед за водой, которая поднимается на вдохе и уходит на выдохе. Внизу описано, зачем нужна каждая техника. Во время занятия на экране остаются крупный квадрат с отсчётом и кнопки, песочный фон и приглушённая сине-зелёная вода с мягкими градиентами.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Дыхательные упражнения: вода поднимается на вдохе и уходит на выдохе">
-<meta name="theme-color" content="#f6b48f" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0c2b34" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f1e6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1f2b2e" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&display=swap" crossorigin>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f6b48f,#0c2b34);--ink:light-dark(#0b3540,#fbe3d3);--box:light-dark(#fbd3ba,#123c48);--water:light-dark(#0f5563,#e58a63);--on:light-dark(#fff1e6,#0c2b34);--dot:light-dark(#d43d1a,#ffe9b8)}
+:root{color-scheme:light dark;--bg:light-dark(#f7f1e6,#1f2b2e);--bg2:light-dark(#e6ddd2,#161d22);--ink:light-dark(#2f4147,#e9e4da);--box:light-dark(#fdfbf6,#293840);--water:light-dark(#97c4c7,#86b3b8);--water2:light-dark(#6b9fae,#56899b);--on:light-dark(#14272c,#081114);--dot:light-dark(#cf7f56,#e2a27e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{min-height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:linear-gradient(165deg,var(--bg),var(--bg2)) var(--bg2);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip}
 main{min-height:calc(100vh - 90px);min-height:calc(100dvh - 90px);max-width:1040px;margin:auto;padding:max(24px,env(safe-area-inset-top)) max(5vw,16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(5vw,16px,env(safe-area-inset-left));display:grid;gap:24px clamp(32px,6vw,80px);align-content:center;justify-items:center}
 #box{container-type:size;position:relative;width:min(100%,56vh,460px);aspect-ratio:1;border-radius:28px;background:var(--box)}
 .face{position:absolute;inset:0;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px}
-#wet{background:var(--water);color:var(--on);clip-path:inset(65% 0 0 0)}
+#wet{background:linear-gradient(var(--water),var(--water2));color:var(--on);clip-path:inset(65% 0 0 0)}
 .face b{font-size:9cqw;font-weight:600;line-height:1.1}
 .face i{font-style:normal;font-size:28cqw;font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums}
 .face i:empty{display:none}
@@ -154,7 +154,6 @@ function draw(){
   if(t<0){face('Приготовьтесь',Math.ceil(-t),'Выдохните');water(0,0);return}
   const{p,f,q}=where(t),e=ease((calm.matches?Math.floor(q):q)/f.s);
   water(mid(f.y,e),mid(f.x,e));
-  if(calm.matches)$('dot').hidden=true;
   face(f.n,Math.ceil(f.s-q),f.sub);
   $('sum').textContent=`Цикл ${Math.floor(t/cycle())+1} из ${cycles()}, осталось ${mmss(Math.ceil(total()-t))}`;
   if(p!==phase){phase=p;cue(f,q);$('live').textContent=f.say||f.n}
@@ -184,7 +183,9 @@ function pause(){cancelAnimationFrame(raf);hush();quiet();state='pause';hold(fal
 
 function ui(){
   const busy=state==='run'||state==='pause';document.body.classList.toggle('busy',busy);
-  $('setT').disabled=$('setP').disabled=$('setM').disabled=busy;$('setP').hidden=!TECH[set.tech].paced;$('tip').hidden=!!TECH[set.tech].nose;$('stop').hidden=!busy;
+  $('setT').disabled=$('setP').disabled=$('setM').disabled=busy;$('setP').hidden=!TECH[set.tech].paced;$('tip').hidden=!!TECH[set.tech].nose;
+  // точка нужна только там, где идёт по контуру; в остальных техниках уровень воды говорит то же самое
+  $('dot').hidden=!phases().some(f=>f.x[0]!==f.x[1])||(busy&&calm.matches);$('stop').hidden=!busy;
   $('go').textContent={idle:'Начать',run:'Пауза',pause:'Продолжить',done:'Ещё раз'}[state];
   for(const[id,vals,key]of[['pace',[3,4,5,6],'pace'],['mins',[1,2,3,5,10],'mins']]){
     if(!$(id).children.length)$(id).innerHTML=vals.map(v=>`<button type="button" id="${id}${v}" data-v="${v}">${v}</button>`).join('');
