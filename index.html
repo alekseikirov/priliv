@@ -52,14 +52,14 @@ fieldset:disabled{opacity:.45}fieldset:disabled button{cursor:default}
 <fieldset><legend>Подсказки</legend><div class="row"><button id="snd" type="button">Звук</button><button id="vib" type="button">Вибрация</button></div></fieldset>
 <p id="log"></p>
 <div id="inst" hidden><button id="add" type="button" aria-expanded="false">Установить на телефон</button><ol id="how" hidden></ol></div>
-<p class="note">Закружилась голова — остановитесь и дышите как обычно. Не занимайтесь за рулём и в воде.</p>
+<p class="note">Если удобнее, выдыхайте через нос. Закружилась голова — остановитесь и дышите как обычно. Не занимайтесь за рулём и в воде.</p>
 </section>
 <div class="sr" id="live" aria-live="assertive"></div>
 </main>
 <script>
 {
 const $=id=>document.getElementById(id);
-const PHASES=[['Вдох','Спокойно, через нос'],['Задержка','Воздух внутри, плечи расслаблены'],['Выдох','Медленно, до конца'],['Задержка','Лёгкие пустые, не вдыхайте']];
+const PHASES=[['Вдох','Спокойно, через нос'],['Задержка','Воздух внутри, плечи расслаблены'],['Выдох','Плавно, через рот'],['Задержка','Лёгкие пустые, не вдыхайте']];
 const READY=3; // секунд подготовки
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
