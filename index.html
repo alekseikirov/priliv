@@ -156,12 +156,15 @@ const plural=(n,a,b,c)=>n+' '+(n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<12|
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 
 function face(b,i,s){for(const id of['dry','wet']){const e=$(id).children;[b,i,s].forEach((t,n)=>{if(e[n].textContent!==String(t))e[n].textContent=t})}}
+const ROUND=parseFloat(getComputedStyle($('box')).borderTopLeftRadius); // радиус угла квадрата
 // поверхность воды: лёгкая волна, которая затихает у краёв, внизу и наверху
 function water(level,x){
   const top=(1-level)*100,amp=calm.matches?0:Math.min(1.3,level*30,(1-level)*30),w=$('wet').style;
   w.setProperty('--y',top-amp+'%');
   w.clipPath=`polygon(${Array.from({length:33},(_,i)=>{const k=i/32;return k*100+'% '+(top+amp*Math.sin(k*Math.PI*2.5+time*1.6)*Math.sin(k*Math.PI)).toFixed(2)+'%'}).join()},100% 100%,0 100%)`;
-  $('dot').style.left=x*100+'%';$('dot').style.top=top+'%';
+  // шарик держится уровня воды и идёт по контуру, на углах — по скруглению
+  const side=$('box').clientWidth,d=Math.min(level,1-level)*side,gap=d<ROUND?ROUND-Math.sqrt(ROUND**2-(ROUND-d)**2):0;
+  $('dot').style.left=`calc(${gap}px + (100% - ${2*gap}px)*${x})`;$('dot').style.top=top+'%';
 }
 
 // ---- звук: высота тона следует за уровнем воды, на задержках тишина
