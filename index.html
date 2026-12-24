@@ -54,13 +54,15 @@ body:not(.busy) .face::after{content:"";order:-1;flex:none;width:17cqw;height:17
 body.done .face::after{background:var(--again) 50% 50%/58% no-repeat,var(--cta)}
 /* переносы в текстах техник заданы вручную: всегда три строки, без скачка при переключении */
 .face span{white-space:pre-line;font-size:max(min(16px,6.4cqw),4.1cqw);margin-top:8px;max-width:30ch;text-wrap:balance}
-#dot{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;left:0;top:100%;z-index:2;background:radial-gradient(circle at 34% 28%,#fff,var(--dot) 48%,var(--dot2));box-shadow:0 0 0 4px var(--halo),0 6px 14px -2px var(--dotsh)}
+#dot{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;left:0;top:100%;z-index:2;background:radial-gradient(circle at 34% 28%,#fff,var(--dot) 48%,var(--dot2));box-shadow:0 0 0 4px var(--halo),0 6px 14px -2px var(--dotsh);transition:opacity .45s,scale .45s}#dot.off{opacity:0;scale:.3}
+#fold{display:flow-root}
 section{width:min(100%,460px)}
 p{margin:0}
 fieldset{border:0;padding:0;margin:18px 0 0}
 legend{padding:0;margin-bottom:8px;font-weight:500}
 .row{display:flex;gap:8px}
-button{font:inherit;letter-spacing:inherit;font-weight:500;color:var(--ink);min-height:46px;border-radius:999px;border:0;background:var(--track);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;padding:0 8px;flex:1}
+button{font:inherit;letter-spacing:inherit;font-weight:500;color:var(--ink);min-height:46px;border-radius:999px;border:0;background:var(--track);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;padding:0 8px;flex:1;transition:background .35s,color .35s,box-shadow .35s,transform .25s}
+button:active{transform:scale(.97)}
 button:focus-visible,#box:focus-visible{outline:3px solid var(--dot);outline-offset:3px}
 fieldset:disabled{opacity:.45}fieldset:disabled button{cursor:default}
 #plan{margin-top:10px}#which{font-size:clamp(16px,5vw,19px);font-weight:500;line-height:1.3}.main{margin:16px 0 24px}.busy .main{margin-bottom:0}#setT{margin-top:0}.main button{min-height:56px;font-size:18px}
@@ -69,16 +71,21 @@ fieldset:disabled{opacity:.45}fieldset:disabled button{cursor:default}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* широкий экран: квадрат и настройки на одной средней линии, пара стоит по центру окна */
 @media(min-width:820px){main{grid-template-columns:minmax(0,min(max(76vh,290px),460px)) minmax(0,380px);justify-content:center;align-items:center}#box{width:100%}section{max-width:380px}}
-body:not(.busy) #box{cursor:pointer;transition:transform .15s;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}body:not(.busy) #box:active{transform:scale(.98)}
+body:not(.busy) #box{cursor:pointer;transition:transform .3s;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}body:not(.busy) #box:active{transform:scale(.98)}
 /* свет и материал; у верхнего и нижнего края фон ровный, иначе на iPhone виден шов под часами */
 :root{--edge:linear-gradient(transparent 16px,#0003 70px,#000b 150px,#000 220px,#000 calc(100% - 220px),#000b calc(100% - 150px),#0003 calc(100% - 70px),transparent calc(100% - 16px))}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--mist);-webkit-mask:var(--edge);mask:var(--edge)}
 #box::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:var(--rim);mask:linear-gradient(#000 0 0) exclude,linear-gradient(#000 0 0) content-box;pointer-events:none}
 #wet::before{content:"";position:absolute;left:0;right:0;top:var(--y,65%);height:34%;background:linear-gradient(var(--shine),transparent);z-index:-1}
 .seg{gap:2px;padding:4px;border-radius:999px;background:var(--track);box-shadow:inset 0 1px 3px var(--trackin),inset 0 0 0 1px var(--line)}
-fieldset button{min-height:44px;transition:background .2s}.seg button{background:none;box-shadow:none}
+fieldset button{min-height:44px}
+/* белая плашка переезжает к выбранному: --i номер, --n сколько всего */
+.seg{position:relative;isolation:isolate}
+.seg::before{content:"";position:absolute;z-index:-1;inset:4px auto 4px 4px;width:calc((100% - 6px)/var(--n,1) - 2px);border-radius:999px;background:var(--sel);box-shadow:0 1px 2px var(--s1),0 6px 14px -6px var(--s2);transform:translateX(calc(var(--i,0)*(100% + 2px)));transition:transform .45s cubic-bezier(.3,.1,.1,1)}
 fieldset .row button[aria-pressed=true]{background:var(--sel);color:var(--selink);box-shadow:0 1px 2px var(--s1),0 6px 14px -6px var(--s2)}
-#hints button[aria-pressed=true]::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:.1em;background:var(--dot2)}
+fieldset .seg button,fieldset .seg button[aria-pressed=true]{background:none;box-shadow:none}
+#hints button::before{content:"";display:inline-block;width:0;height:8px;border-radius:50%;vertical-align:.1em;background:var(--dot2);opacity:0;transition:width .35s,margin .35s,opacity .35s}
+#hints button[aria-pressed=true]::before{width:8px;margin-right:7px;opacity:1}
 #go{background:var(--cta);color:var(--ctaink);box-shadow:var(--ctash)}
 #stop{box-shadow:inset 0 0 0 1.5px var(--line2)}
 /* экран сессии: только квадрат, счёт циклов и кнопки */
@@ -88,6 +95,17 @@ fieldset .row button[aria-pressed=true]{background:var(--sel);color:var(--selink
 .busy section{justify-self:center;max-width:460px;text-align:center}
 .busy #sum{font-variant-numeric:tabular-nums}
 @media(max-height:520px) and (min-width:560px){.busy main{grid-template-columns:auto minmax(0,1fr);padding-block:20px}.busy section{align-self:center}.busy #box{width:calc(100vh - 56px);width:calc(100dvh - 56px)}}
+/* мягкие переходы между экранами и темами */
+@keyframes appear{from{opacity:0}}
+main{animation:appear .8s ease-out}
+#box{view-transition-name:box}
+::view-transition{pointer-events:none}
+::view-transition-group(*){animation-duration:.7s;animation-timing-function:cubic-bezier(.3,.1,.1,1)}
+/* новый вид лежит снизу целиком, старый тает поверх: фон не мигает, а тексты не накладываются */
+@keyframes melt{to{opacity:0}}
+::view-transition-new(*){animation:none;mix-blend-mode:normal}
+::view-transition-old(*){animation:melt var(--melt,.6s) ease-in-out both;mix-blend-mode:normal;z-index:1}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 </style>
 <script>try{if(JSON.parse(localStorage.getItem('priliv_set')).skin==='deep')document.documentElement.dataset.skin='deep'}catch{}</script></head><body>
 <main>
@@ -98,7 +116,7 @@ fieldset .row button[aria-pressed=true]{background:var(--sel);color:var(--selink
 <p id="sum" hidden></p>
 <fieldset id="setT"><legend>Техника</legend><div class="row seg" id="tech"></div><p id="plan"></p></fieldset>
 <div class="row main" id="ctl" hidden><button id="go" type="button">Пауза</button><button id="stop" type="button">Закончить</button></div>
-<fieldset id="setP"><legend>Секунд на каждую фазу</legend><div class="row seg" id="pace"></div></fieldset>
+<div id="fold"><fieldset id="setP"><legend>Секунд на каждую фазу</legend><div class="row seg" id="pace"></div></fieldset></div>
 <fieldset id="setM"><legend>Длительность, минут</legend><div class="row seg" id="mins"></div></fieldset>
 <fieldset id="hints"><legend>Подсказки</legend><div class="row"><button id="snd" type="button">Звук</button><button id="voc" type="button">Голос</button><button id="vib" type="button">Вибрация</button></div></fieldset>
 <fieldset><legend>Оформление</legend><div class="row seg" id="skin"><button type="button" data-k="mist">Туман</button><button type="button" data-k="deep">Глубина</button></div></fieldset>
@@ -148,10 +166,44 @@ const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const plural=(n,a,b,c)=>n+' '+(n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 
-function face(b,i,s){for(const id of['dry','wet']){const e=$(id).children;[b,i,s].forEach((t,n)=>{if(e[n].textContent!==String(t))e[n].textContent=t})}}
+// ---- мягкие смены: текст проявляется, строка настроек раскрывается, экраны и темы перетекают друг в друга
+const RISE=[{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],INK=[{color:'transparent'},{}];
+function put(el,t,how=RISE){
+  const old=el.textContent;if(old===t)return;
+  el.textContent=t;if(old&&!calm.matches)el.animate(how,{duration:how===RISE?500:300,easing:'ease-out'});
+}
+function soften(change,screen){
+  document.documentElement.style.setProperty('--melt',screen?'.3s':'.6s');
+  if(!document.startViewTransition||calm.matches||document.hidden)return change();
+  const v=document.startViewTransition(change);v.ready.catch(()=>{});v.finished.catch(()=>{});
+}
+// при смене экрана надписи и кнопки появляются, когда старые уже почти растаяли
+function unveil(){
+  if(calm.matches)return;const t={duration:500,delay:200,easing:'ease-out',fill:'backwards'};
+  for(const el of[...$('dry').children,...$('wet').children,document.querySelector('section')])el.animate(RISE,t);
+  if(!document.body.classList.contains('busy'))for(const id of['dry','wet'])$(id).animate([{opacity:0},{opacity:1}],{...t,pseudoElement:'::after'});
+}
+let folding=null,open=null;
+function fold(on){
+  const el=$('fold'),first=open===null;if(open===on)return;
+  open=on;const from=el.hidden?0:el.offsetHeight,busy=document.body.classList.contains('busy');
+  folding?.cancel();folding=null;el.hidden=false;
+  if(first||busy||calm.matches){el.hidden=!on;return}
+  const to=on?el.offsetHeight:0;
+  const a=folding=el.animate([{height:from+'px',opacity:on?0:1,overflow:'hidden'},{height:to+'px',opacity:on?1:0,overflow:'hidden'}],{duration:450,easing:'cubic-bezier(.3,.1,.1,1)',fill:'forwards'});
+  a.onfinish=()=>{el.hidden=!open;a.cancel();if(folding===a)folding=null};
+}
+// вода не прыгает к новому уровню, а доплывает до него
+let seen=.16,slide=null;
+function glide(){if(calm.matches)return;slide={from:seen,at:performance.now()};if(state!=='run')settle()}
+function settle(){if(!slide||state==='run'||state==='pause')return;water(.16,0);requestAnimationFrame(settle)}
+
+function face(b,i,s){for(const id of['dry','wet']){const e=$(id).children;[b,i,s].forEach((t,n)=>put(e[n],String(t),n===1?[{opacity:.35},{opacity:1}]:RISE))}}
 const ROUND=parseFloat(getComputedStyle($('box')).borderTopLeftRadius); // радиус угла квадрата
 // поверхность воды: лёгкая волна, которая затихает у краёв, внизу и наверху
 function water(level,x){
+  if(slide){const k=(performance.now()-slide.at)/1100;k<1?level=mid([slide.from,level],ease(Math.max(0,k))):slide=null}
+  seen=level;
   const top=(1-level)*100,amp=calm.matches?0:Math.min(1.3,level*30,(1-level)*30),w=$('wet').style;
   w.setProperty('--y',top-amp+'%');
   w.clipPath=`polygon(${Array.from({length:33},(_,i)=>{const k=i/32;return k*100+'% '+(top+amp*Math.sin(k*Math.PI*2.5+time*1.6)*Math.sin(k*Math.PI)).toFixed(2)+'%'}).join()},100% 100%,0 100%)`;
@@ -227,43 +279,60 @@ function record(sec){
   if(sec<10)return;
   const d=load('priliv_log',{}),k=today(),r=d[k]||{n:0,s:0};r.n++;r.s+=Math.floor(sec);d[k]=r;save('priliv_log',d);
 }
-function finish(sec){
+function finish(sec,byHand){
   cancelAnimationFrame(raf);hush();quiet();state='done';if(sec>=total())speak('done');hold(false);record(sec);
   doneText=sec>=10?'Вы дышали '+mmss(sec):'Можно начать снова';
   if(sec>=total()&&set.vib&&canVib)navigator.vibrate([200,100,200]);
-  $('live').textContent='Упражнение закончено';ui();player();
+  $('live').textContent='Упражнение закончено';player();
+  soften(()=>{if(state==='done')glide();ui();unveil();if(byHand&&state==='done')$('box').focus({preventScroll:true})},true);
 }
-function run(){
-  wakeAudio();
-  if(state!=='pause'){time=0;scrollTo(0,0);speak('prep')}
-  state='run';phase=-2;last=performance.now();hold(true);ui();draw();player();raf=requestAnimationFrame(tick)}
+function run(byHand){
+  const fresh=state!=='pause';
+  wakeAudio(); // звук браузер разрешает только прямо в момент нажатия
+  if(fresh){time=0;speak('prep')}
+  state='run';phase=-2;hold(true);player();
+  const go=()=>{
+    ui();if(state==='pause')draw();if(state!=='run')return;
+    if(fresh){scrollTo(0,0);glide()}
+    last=performance.now();draw();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
+    if(fresh)unveil();
+    if(byHand)$('go').focus({preventScroll:true});
+  };
+  fresh?soften(go,true):go();
+}
 function pause(){cancelAnimationFrame(raf);hush();quiet();state='pause';hold(false);$('live').textContent='На паузе';ui();player()}
 
 const bars=[...document.querySelectorAll('meta[name=theme-color]')].map(m=>[m,m.content]);
+const mark=(id,i,n)=>{const c=$(id).style;c.setProperty('--i',i);c.setProperty('--n',n)};
 function skin(){
   const deep=set.skin==='deep',d=document.documentElement;deep?d.dataset.skin='deep':delete d.dataset.skin;
   for(const[m,c]of bars)m.content=deep?'#375f7b':c;
+  mark('skin',set.skin==='deep'?1:0,2);
   for(const b of $('skin').children)b.setAttribute('aria-pressed',b.dataset.k===set.skin);
 }
 function ui(){
-  const busy=state==='run'||state==='pause';document.body.classList.toggle('busy',busy);document.body.classList.toggle('done',state==='done');
-  $('setT').disabled=$('setP').disabled=$('setM').disabled=busy;$('setP').hidden=!TECH[set.tech].paced;$('tip').hidden=!!TECH[set.tech].nose;
+  const busy=state==='run'||state==='pause';document.body.classList.toggle('busy',busy);
+  if(document.body.classList.contains('done')&&state==='idle'&&!calm.matches)for(const id of['dry','wet'])$(id).animate([{opacity:0},{opacity:1}],{duration:500,pseudoElement:'::after'});
+  document.body.classList.toggle('done',state==='done');
+  $('setT').disabled=$('setP').disabled=$('setM').disabled=busy;fold(!!TECH[set.tech].paced);$('tip').hidden=!!TECH[set.tech].nose;
   // точка нужна только там, где идёт по контуру; в остальных техниках уровень воды говорит то же самое
-  $('dot').hidden=!phases().some(f=>f.x[0]!==f.x[1])||(busy&&calm.matches);$('ctl').hidden=$('sum').hidden=$('which').hidden=!busy;$('which').textContent=`Техника «${TECH[set.tech].name}»`;
-  $('go').textContent=state==='pause'?'Продолжить':'Пауза';
+  $('dot').classList.toggle('off',!phases().some(f=>f.x[0]!==f.x[1])||(busy&&calm.matches));$('ctl').hidden=$('sum').hidden=$('which').hidden=!busy;$('which').textContent=`Техника «${TECH[set.tech].name}»`;
+  put($('go'),state==='pause'?'Продолжить':'Пауза',INK);
   // для клавиатуры и экранного диктора квадрат — кнопка только вне занятия
   const box=$('box');
   if(busy){for(const a of['role','tabindex','aria-label'])box.removeAttribute(a);box.setAttribute('aria-hidden','true')}
   else{box.removeAttribute('aria-hidden');box.setAttribute('role','button');box.tabIndex=0;box.setAttribute('aria-label',(state==='done'?'Повторить: ':'Начать: ')+TECH[set.tech].name)}
   for(const[id,vals,key]of[['pace',[3,4,5,6],'pace'],['mins',[1,2,3,5,10],'mins']]){
     if(!$(id).children.length)$(id).innerHTML=vals.map(v=>`<button type="button" id="${id}${v}" data-v="${v}">${v}</button>`).join('');
+    mark(id,Math.max(0,vals.indexOf(set[key])),vals.length);
     for(const b of $(id).children)b.setAttribute('aria-pressed',+b.dataset.v===set[key]);
   }
   if(!$('tech').children.length)$('tech').innerHTML=Object.entries(TECH).map(([k,t])=>`<button type="button" id="tech-${k}" data-k="${k}">${t.btn}</button>`).join('');
+  mark('tech',Object.keys(TECH).indexOf(set.tech),Object.keys(TECH).length);
   for(const b of $('tech').children)b.setAttribute('aria-pressed',b.dataset.k===set.tech);
   $('snd').setAttribute('aria-pressed',set.snd);$('voc').setAttribute('aria-pressed',set.voice);$('vib').setAttribute('aria-pressed',set.vib);$('vib').hidden=!canVib;
   if(!busy){
-    $('plan').textContent=`${TECH[set.tech].name}: ${plural(cycles(),'цикл','цикла','циклов')}, ${mmss(total())}`;
+    put($('plan'),`${TECH[set.tech].name}: ${plural(cycles(),'цикл','цикла','циклов')}, ${mmss(total())}`);
     water(.16,0);state==='done'?face('Готово','',doneText):face('Начать','',TECH[set.tech].about);
   }
   const r=load('priliv_log',{})[today()];
@@ -274,13 +343,13 @@ $('tech').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;s
 $('snd').onclick=()=>{set.snd=!set.snd;save('priliv_set',set);wakeAudio();if(state==='run'&&time>=READY){const w=where(time-READY);tone(w.f,w.q)}ui()};
 $('voc').onclick=()=>{set.voice=!set.voice;save('priliv_set',set);wakeAudio();set.voice?speak('in'):quiet();ui();player()};
 $('vib').onclick=()=>{set.vib=!set.vib;save('priliv_set',set);if(set.vib)navigator.vibrate(60);ui()};
-const start=()=>{if(state==='run'||state==='pause')return;run();$('go').focus({preventScroll:true})};
+const start=()=>{if(state==='run'||state==='pause')return;run(true)};
 $('box').onclick=start;
 $('box').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();start()}};
 $('go').onclick=()=>state==='run'?pause():run();
-$('stop').onclick=()=>{finish(Math.max(0,time-READY));$('box').focus({preventScroll:true})};
+$('stop').onclick=()=>finish(Math.max(0,time-READY),true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='run')pause()});
-$('skin').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;set.skin=k;save('priliv_set',set);skin()});
+$('skin').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;if(k===set.skin)return;set.skin=k;save('priliv_set',set);soften(skin)});
 skin();ui();preload();
 
 // ---- работа без интернета
