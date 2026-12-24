@@ -20,15 +20,14 @@ main{min-height:calc(100vh - 90px);min-height:calc(100dvh - 90px);max-width:1040
 #box{container-type:size;position:relative;width:min(100%,56vh,460px);aspect-ratio:1;border-radius:28px;background:var(--box)}
 .face{position:absolute;inset:0;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px}
 #wet{background:linear-gradient(var(--water),var(--water2));color:var(--on);clip-path:inset(65% 0 0 0)}
-h1,h2,.face b,.face i{font-weight:480;letter-spacing:-.045em;word-spacing:.04em}
-h1,h2,.face b{font-style:italic}
+h2,.face b,.face i{font-weight:480;letter-spacing:-.045em;word-spacing:.04em}
+h2,.face b{font-style:italic}
 .face b{font-size:12cqw;line-height:1}
 .face i{font-style:normal;font-size:30cqw;line-height:1.05;font-variant-numeric:tabular-nums}
 .face i:empty{display:none}
 .face span{font-size:max(17px,4.4cqw);margin-top:8px;max-width:30ch;text-wrap:balance}
 #dot{position:absolute;width:24px;height:24px;margin:-12px;border-radius:50%;background:var(--dot);left:0;top:100%;border:3px solid var(--bg)}
 section{width:min(100%,460px)}
-h1{font-size:44px;line-height:1;margin:0 0 4px}
 p{margin:0}
 fieldset{border:0;padding:0;margin:18px 0 0}
 legend{padding:0;margin-bottom:8px;font-weight:500}
@@ -37,17 +36,18 @@ button{font:inherit;letter-spacing:inherit;font-weight:500;color:var(--ink);min-
 button[aria-pressed=true],#go{background:var(--ink);color:var(--bg)}
 button:focus-visible{outline:3px solid var(--dot);outline-offset:3px}
 fieldset:disabled{opacity:.45}fieldset:disabled button{cursor:default}
-.main{margin-top:16px}.main button{min-height:56px;font-size:19px}
+#plan{margin-top:10px}.busy .main{margin-top:16px}.main button{min-height:56px;font-size:19px}
 [hidden]{display:none!important}
 #log{margin-top:16px}#inst{margin-top:16px}#inst button{width:100%}#how{margin:12px 0 0;padding-left:22px}#how li{margin-top:4px}.note{font-size:15px;margin-top:8px}
-#about{background:var(--box)}
-#about>div{max-width:1040px;margin:auto;padding:36px max(5vw,16px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(5vw,16px,env(safe-area-inset-left));display:grid;gap:28px clamp(24px,4vw,48px)}
+/* карточка с описаниями стоит по ширине колонки приложения */
+#about{max-width:1040px;margin:auto;padding:0 max(5vw,16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(5vw,16px,env(safe-area-inset-left))}
+#about>div{max-width:460px;margin:auto;padding:28px 24px 32px;border-radius:28px;background:var(--box);display:grid;gap:28px clamp(24px,4vw,48px)}
 h2{font-size:34px;line-height:1;margin:0}h3{font-size:19px;line-height:1.2;font-weight:600;margin:0 0 8px}
 article p+p{margin-top:8px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(min-width:820px){#about>div{grid-template-columns:repeat(3,1fr)}h2{grid-column:1/-1}main{grid-template-columns:1fr 1fr}#box{justify-self:end;width:min(100%,76vh,460px)}section{justify-self:start;max-width:380px}}
+@media(min-width:820px){#about>div{max-width:none;padding:36px 36px 40px;grid-template-columns:repeat(3,1fr)}h2{grid-column:1/-1}main{grid-template-columns:1fr 1fr}#box{justify-self:end;width:min(100%,76vh,460px)}section{justify-self:start;max-width:380px}}
 /* экран сессии: только квадрат, счёт циклов и кнопки */
-.busy h1,.busy fieldset,.busy #log,.busy #inst,.busy .note,.busy #about{display:none}
+.busy fieldset,.busy #log,.busy #inst,.busy .note,.busy #about{display:none}
 .busy main{grid-template-columns:minmax(0,1fr);min-height:100vh;min-height:100dvh}
 .busy #box{justify-self:center;width:min(100%,64vh,640px);width:min(100%,64dvh,640px)}
 .busy section{justify-self:center;max-width:460px;text-align:center}
@@ -57,10 +57,10 @@ article p+p{margin-top:8px}
 <main>
 <div id="box" aria-hidden="true"><div class="face" id="dry"><b></b><i></i><span></span></div><div class="face" id="wet"><b></b><i></i><span></span></div><div id="dot"></div></div>
 <section>
-<h1>Прилив</h1>
-<p id="sum"></p>
+<h1 class="sr">Прилив</h1>
+<p id="sum" hidden></p>
 <div class="row main"><button id="go" type="button">Начать</button><button id="stop" type="button" hidden>Закончить</button></div>
-<fieldset id="setT"><legend>Техника</legend><div class="row" id="tech"></div></fieldset>
+<fieldset id="setT"><legend>Техника</legend><div class="row" id="tech"></div><p id="plan"></p></fieldset>
 <fieldset id="setP"><legend>Секунд на каждую фазу</legend><div class="row" id="pace"></div></fieldset>
 <fieldset id="setM"><legend>Длительность, минут</legend><div class="row" id="mins"></div></fieldset>
 <fieldset><legend>Подсказки</legend><div class="row"><button id="snd" type="button">Звук</button><button id="voc" type="button">Голос</button><button id="vib" type="button">Вибрация</button></div></fieldset>
@@ -189,7 +189,7 @@ function ui(){
   const busy=state==='run'||state==='pause';document.body.classList.toggle('busy',busy);
   $('setT').disabled=$('setP').disabled=$('setM').disabled=busy;$('setP').hidden=!TECH[set.tech].paced;$('tip').hidden=!!TECH[set.tech].nose;
   // точка нужна только там, где идёт по контуру; в остальных техниках уровень воды говорит то же самое
-  $('dot').hidden=!phases().some(f=>f.x[0]!==f.x[1])||(busy&&calm.matches);$('stop').hidden=!busy;
+  $('dot').hidden=!phases().some(f=>f.x[0]!==f.x[1])||(busy&&calm.matches);$('stop').hidden=$('sum').hidden=!busy;
   $('go').textContent={idle:'Начать',run:'Пауза',pause:'Продолжить',done:'Ещё раз'}[state];
   for(const[id,vals,key]of[['pace',[3,4,5,6],'pace'],['mins',[1,2,3,5,10],'mins']]){
     if(!$(id).children.length)$(id).innerHTML=vals.map(v=>`<button type="button" id="${id}${v}" data-v="${v}">${v}</button>`).join('');
@@ -199,7 +199,7 @@ function ui(){
   for(const b of $('tech').children)b.setAttribute('aria-pressed',b.dataset.k===set.tech);
   $('snd').setAttribute('aria-pressed',set.snd);$('voc').setAttribute('aria-pressed',set.voice);$('vib').setAttribute('aria-pressed',set.vib);$('vib').hidden=!canVib;
   if(!busy){
-    $('sum').textContent=`${TECH[set.tech].name}: ${plural(cycles(),'цикл','цикла','циклов')}, ${mmss(total())}`;
+    $('plan').textContent=`${TECH[set.tech].name}: ${plural(cycles(),'цикл','цикла','циклов')}, ${mmss(total())}`;
     water(.35,0);state==='done'?face('Готово','',doneText):face('Дышите с водой','',TECH[set.tech].about);
   }
   const r=load('priliv_log',{})[today()];
