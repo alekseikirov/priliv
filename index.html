@@ -132,14 +132,17 @@ function wakeAudio(){if(!set.snd)return;try{ac??=new(window.AudioContext||window
 function cue(f,q){tone(f,q);speak(f.word||f.n,f.s<2?1.3:1);if(set.vib&&canVib)navigator.vibrate(f.v)}
 
 // ---- голос: русский голос устройства, по возможности работающий без интернета
-const tts=window.speechSynthesis;let phrase=null; // ссылка нужна, чтобы браузер не удалил фразу до конца
+const tts=window.speechSynthesis;let phrase=null,since=0,next=null;
 function ruVoice(){const l=tts.getVoices().filter(v=>/^ru/i.test(v.lang));return l.find(v=>v.localService&&v.default)||l.find(v=>v.localService)||l[0]}
-function quiet(){if(tts&&(tts.speaking||tts.pending))tts.cancel()}
+// cancel() не вызываем: от него речь в Chrome может зависнуть. Новая фраза ждёт, пока договорит предыдущая
+function quiet(){next=null}
 function speak(text,rate=1){
   if(!set.voice||!tts)return;
-  quiet();phrase=new SpeechSynthesisUtterance(text);phrase.lang='ru-RU';phrase.rate=rate;
-  const v=ruVoice();if(v)phrase.voice=v;
-  tts.speak(phrase);
+  if(phrase&&performance.now()-since<4000){next=[text,rate];return}
+  next=null;
+  const u=new SpeechSynthesisUtterance(text),v=ruVoice();u.lang='ru-RU';u.rate=rate;if(v)u.voice=v;
+  u.onend=u.onerror=()=>{if(phrase!==u)return;phrase=null;if(next)speak(...next)};
+  phrase=u;since=performance.now();tts.speak(u);
 }
 function voiceNote(){$('novoice').hidden=!(tts&&set.voice&&tts.getVoices().length&&!ruVoice())}
 
