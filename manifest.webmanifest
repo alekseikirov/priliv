@@ -10,8 +10,8 @@
   "background_color": "#efe9df",
   "theme_color": "#efe9df",
   "icons": [
-    {"src": "icons/wave-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icons/wave-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "icons/wave-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {"src": "icons/plush-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/plush-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/plush-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ]
 }
