@@ -65,7 +65,7 @@ button:focus-visible,#box:focus-visible{outline:3px solid var(--dot);outline-off
 fieldset:disabled{opacity:.45}fieldset:disabled button{cursor:default}
 #plan{margin-top:10px}#which{font-size:clamp(16px,5vw,19px);font-weight:500;line-height:1.3}.main{margin:16px 0 24px}.busy .main{margin-bottom:0}#setT{margin-top:0}.main button{min-height:56px;font-size:18px}
 [hidden]{display:none!important}
-#log{margin-top:16px}#inst{margin-top:16px}#inst button{width:100%}#how{margin:12px 0 0;padding-left:22px}#how li{margin-top:4px}.note{font-size:14px;margin-top:8px}
+#log{margin-top:16px}.note{font-size:14px;margin-top:8px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(min-width:820px){main{grid-template-columns:1fr 1fr}#box{justify-self:end;width:min(100%,max(76vh,290px),460px)}section{justify-self:start;max-width:380px}}
 body:not(.busy) #box{cursor:pointer;transition:transform .15s;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}body:not(.busy) #box:active{transform:scale(.98)}
@@ -79,9 +79,9 @@ fieldset button{min-height:44px;transition:background .2s}.seg button{background
 fieldset .row button[aria-pressed=true]{background:var(--sel);color:var(--selink);box-shadow:0 1px 2px var(--s1),0 6px 14px -6px var(--s2)}
 #hints button[aria-pressed=true]::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:.1em;background:var(--dot2)}
 #go{background:var(--cta);color:var(--ctaink);box-shadow:var(--ctash)}
-#stop,#inst button{box-shadow:inset 0 0 0 1.5px var(--line2)}
+#stop{box-shadow:inset 0 0 0 1.5px var(--line2)}
 /* экран сессии: только квадрат, счёт циклов и кнопки */
-.busy fieldset,.busy #log,.busy #inst,.busy .note{display:none}
+.busy fieldset,.busy #log,.busy .note{display:none}
 .busy main{grid-template-columns:minmax(0,1fr);min-height:100vh;min-height:100dvh}
 .busy #box{justify-self:center;width:min(100%,64vh,640px);width:min(100%,64dvh,640px)}
 .busy section{justify-self:center;max-width:460px;text-align:center}
@@ -102,7 +102,6 @@ fieldset .row button[aria-pressed=true]{background:var(--sel);color:var(--selink
 <fieldset id="hints"><legend>Подсказки</legend><div class="row"><button id="snd" type="button">Звук</button><button id="voc" type="button">Голос</button><button id="vib" type="button">Вибрация</button></div></fieldset>
 <fieldset><legend>Оформление</legend><div class="row seg" id="skin"><button type="button" data-k="mist">Туман</button><button type="button" data-k="deep">Глубина</button></div></fieldset>
 <p id="log"></p>
-<div id="inst" hidden><button id="add" type="button" aria-expanded="false">Установить на телефон</button><ol id="how" hidden></ol></div>
 <p class="note"><span id="tip">Если удобнее, выдыхайте через нос. </span>Закружилась голова — остановитесь и дышите как обычно. Не занимайтесь за рулём и в воде.</p>
 </section>
 <div class="sr" id="live" aria-live="assertive"></div>
@@ -283,18 +282,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='r
 $('skin').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;set.skin=k;save('priliv_set',set);skin()});
 skin();ui();preload();
 
-// ---- установка на домашний экран и работа без интернета
-const alone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-let ask=null;
-function steps(list){$('how').replaceChildren(...list.map(t=>{const li=document.createElement('li');li.textContent=t;return li}))}
-if(!alone&&ios){$('inst').hidden=false;steps(['Нажмите «Поделиться» в браузере','Выберите «На экран “Домой”»','Нажмите «Добавить»'])}
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('add').textContent=matchMedia('(pointer: coarse)').matches?'Установить на телефон':'Установить приложение';$('inst').hidden=false});
-addEventListener('appinstalled',()=>{$('inst').hidden=true});
-$('add').onclick=async()=>{
-  if(ask){const a=ask;ask=null;a.prompt();await a.userChoice;$('inst').hidden=true;return}
-  const open=$('how').hidden;$('how').hidden=!open;$('add').setAttribute('aria-expanded',open);
-};
+// ---- работа без интернета
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script></body></html>
