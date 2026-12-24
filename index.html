@@ -61,7 +61,7 @@ article p+p{margin-top:8px}
 <fieldset id="setT"><legend>Техника</legend><div class="row" id="tech"></div></fieldset>
 <fieldset id="setP"><legend>Секунд на каждую фазу</legend><div class="row" id="pace"></div></fieldset>
 <fieldset id="setM"><legend>Длительность, минут</legend><div class="row" id="mins"></div></fieldset>
-<fieldset><legend>Подсказки</legend><div class="row"><button id="snd" type="button">Звук</button><button id="vib" type="button">Вибрация</button></div></fieldset>
+<fieldset><legend>Подсказки</legend><div class="row"><button id="snd" type="button">Звук</button><button id="voc" type="button">Голос</button><button id="vib" type="button">Вибрация</button></div><p class="note" id="novoice" role="status" hidden>Русский голос на этом устройстве не найден. Его можно добавить в настройках озвучивания текста.</p></fieldset>
 <p id="log"></p>
 <div id="inst" hidden><button id="add" type="button" aria-expanded="false">Установить на телефон</button><ol id="how" hidden></ol></div>
 <p class="note"><span id="tip">Если удобнее, выдыхайте через нос. </span>Закружилась голова — остановитесь и дышите как обычно. Не занимайтесь за рулём и в воде.</p>
@@ -87,7 +87,7 @@ const TECH={
     {n:'Задержка',sub:'Лёгкие пустые, не вдыхайте',say:'Задержка, лёгкие пустые',s:P,y:[0,0],x:[1,0],v:HOLD}]},
   sigh:{btn:'Вздох',name:'Циклический вздох',about:'Вдох, короткий довдох и длинный выдох',phases:()=>[
     {n:'Вдох',sub:'Через нос',s:3,y:[0,.75],x:[0,0],v:IN},
-    {n:'Ещё вдох',sub:'Коротко, через нос',s:1,y:[.75,1],x:[0,0],v:HOLD},
+    {n:'Ещё вдох',word:'Ещё',sub:'Коротко, через нос',s:1,y:[.75,1],x:[0,0],v:HOLD},
     {n:'Выдох',sub:'Долго и плавно, через рот',s:6,y:[1,0],x:[0,0],v:OUT}]},
   even:{btn:'Ровное',name:'Ровное дыхание',about:'Вдох и выдох по 5 секунд, без задержек',nose:true,phases:()=>[
     {n:'Вдох',sub:'Спокойно, через нос',s:5,y:[0,1],x:[0,0],v:IN},
@@ -96,7 +96,7 @@ const TECH={
 const READY=3; // секунд подготовки
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-const set={tech:'box',pace:4,mins:2,snd:false,vib:false,...load('priliv_set',{})};
+const set={tech:'box',pace:4,mins:2,snd:false,voice:false,vib:false,...load('priliv_set',{})};
 if(!TECH[set.tech])set.tech='box';
 const phases=()=>TECH[set.tech].phases(set.pace);
 const cycle=()=>phases().reduce((a,f)=>a+f.s,0);
@@ -129,7 +129,19 @@ function tone(f,q){
   voice={g,o};
 }
 function wakeAudio(){if(!set.snd)return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume();if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}}
-function cue(f,q){tone(f,q);if(set.vib&&canVib)navigator.vibrate(f.v)}
+function cue(f,q){tone(f,q);speak(f.word||f.n,f.s<2?1.3:1);if(set.vib&&canVib)navigator.vibrate(f.v)}
+
+// ---- голос: русский голос устройства, по возможности работающий без интернета
+const tts=window.speechSynthesis;let phrase=null; // ссылка нужна, чтобы браузер не удалил фразу до конца
+function ruVoice(){const l=tts.getVoices().filter(v=>/^ru/i.test(v.lang));return l.find(v=>v.localService&&v.default)||l.find(v=>v.localService)||l[0]}
+function quiet(){if(tts&&(tts.speaking||tts.pending))tts.cancel()}
+function speak(text,rate=1){
+  if(!set.voice||!tts)return;
+  quiet();phrase=new SpeechSynthesisUtterance(text);phrase.lang='ru-RU';phrase.rate=rate;
+  const v=ruVoice();if(v)phrase.voice=v;
+  tts.speak(phrase);
+}
+function voiceNote(){$('novoice').hidden=!(tts&&set.voice&&tts.getVoices().length&&!ruVoice())}
 
 // ---- экран не гаснет, пока идёт упражнение
 async function hold(on){try{if(on){const l=await navigator.wakeLock.request('screen');if(state==='run')lock=l;else l.release()}else{lock?.release();lock=null}}catch{}}
@@ -155,13 +167,17 @@ function record(sec){
   const d=load('priliv_log',{}),k=today(),r=d[k]||{n:0,s:0};r.n++;r.s+=Math.floor(sec);d[k]=r;save('priliv_log',d);
 }
 function finish(sec){
-  cancelAnimationFrame(raf);hush();state='done';hold(false);record(sec);
+  cancelAnimationFrame(raf);hush();quiet();state='done';if(sec>=total())speak('Готово');hold(false);record(sec);
   doneText=sec>=10?'Вы дышали '+mmss(sec):'Можно начать снова';
   if(sec>=total()&&set.vib&&canVib)navigator.vibrate([200,100,200]);
   $('live').textContent='Упражнение закончено';ui();
 }
-function run(){wakeAudio();if(state!=='pause'){time=0;scrollTo(0,0)}state='run';phase=-2;last=performance.now();hold(true);ui();raf=requestAnimationFrame(tick)}
-function pause(){cancelAnimationFrame(raf);hush();state='pause';hold(false);$('live').textContent='На паузе';ui()}
+function run(){
+  wakeAudio();
+  // первая фраза звучит прямо по нажатию: иначе iPhone не разрешит голос дальше
+  if(state!=='pause'){time=0;scrollTo(0,0);speak('Приготовьтесь')}
+  state='run';phase=-2;last=performance.now();hold(true);ui();raf=requestAnimationFrame(tick)}
+function pause(){cancelAnimationFrame(raf);hush();quiet();state='pause';hold(false);$('live').textContent='На паузе';ui()}
 
 function ui(){
   const busy=state==='run'||state==='pause';document.body.classList.toggle('busy',busy);
@@ -173,7 +189,7 @@ function ui(){
   }
   if(!$('tech').children.length)$('tech').innerHTML=Object.entries(TECH).map(([k,t])=>`<button type="button" id="tech-${k}" data-k="${k}">${t.btn}</button>`).join('');
   for(const b of $('tech').children)b.setAttribute('aria-pressed',b.dataset.k===set.tech);
-  $('snd').setAttribute('aria-pressed',set.snd);$('vib').setAttribute('aria-pressed',set.vib);$('vib').hidden=!canVib;
+  $('snd').setAttribute('aria-pressed',set.snd);$('voc').setAttribute('aria-pressed',set.voice);$('voc').hidden=!tts;voiceNote();$('vib').setAttribute('aria-pressed',set.vib);$('vib').hidden=!canVib;
   if(!busy){
     $('sum').textContent=`${TECH[set.tech].name}: ${plural(cycles(),'цикл','цикла','циклов')}, ${mmss(total())}`;
     water(.35,0);state==='done'?face('Готово','',doneText):face('Дышите с водой','',TECH[set.tech].about);
@@ -184,6 +200,8 @@ function ui(){
 for(const id of['pace','mins'])$(id).addEventListener('click',e=>{const v=+e.target.dataset.v;if(!v)return;set[id]=v;save('priliv_set',set);state='idle';ui()});
 $('tech').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;set.tech=k;save('priliv_set',set);state='idle';ui()});
 $('snd').onclick=()=>{set.snd=!set.snd;save('priliv_set',set);wakeAudio();if(state==='run'&&time>=READY){const w=where(time-READY);tone(w.f,w.q)}ui()};
+$('voc').onclick=()=>{set.voice=!set.voice;save('priliv_set',set);set.voice?speak('Вдох'):quiet();ui()};
+tts?.addEventListener?.('voiceschanged',voiceNote);
 $('vib').onclick=()=>{set.vib=!set.vib;save('priliv_set',set);if(set.vib)navigator.vibrate(60);ui()};
 $('go').onclick=()=>state==='run'?pause():run();
 $('stop').onclick=()=>finish(Math.max(0,time-READY));
