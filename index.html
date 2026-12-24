@@ -195,6 +195,19 @@ async function speak(k){
   }catch{}
 }
 
+// ---- карточка плеера на заблокированном экране и в Dynamic Island: волна, техника, время и пауза
+const media='mediaSession' in navigator&&'MediaMetadata' in window?navigator.mediaSession:null;
+function player(){
+  if(!media||!ac)return;
+  try{
+    media.metadata=new MediaMetadata({title:TECH[set.tech].name,artist:'Прилив',artwork:[192,512].map(n=>({src:`icons/plush-${n}.png`,sizes:`${n}x${n}`,type:'image/png'}))});
+    media.playbackState=state==='run'?'playing':'paused';
+    const duration=READY+total();
+    media.setPositionState?.({duration,position:state==='run'||state==='pause'?Math.min(time,duration):0,playbackRate:1});
+  }catch{}
+}
+if(media)for(const[k,f]of[['play',()=>{if(state!=='run'&&!document.hidden)run()}],['pause',()=>{if(state==='run')pause()}]])try{media.setActionHandler(k,f)}catch{}
+
 // ---- экран не гаснет, пока идёт упражнение
 async function hold(on){try{if(on){const l=await navigator.wakeLock.request('screen');if(state==='run')lock=l;else l.release()}else{lock?.release();lock=null}}catch{}}
 
@@ -221,13 +234,13 @@ function finish(sec){
   cancelAnimationFrame(raf);hush();quiet();state='done';if(sec>=total())speak('done');hold(false);record(sec);
   doneText=sec>=10?'Вы дышали '+mmss(sec):'Можно начать снова';
   if(sec>=total()&&set.vib&&canVib)navigator.vibrate([200,100,200]);
-  $('live').textContent='Упражнение закончено';ui();
+  $('live').textContent='Упражнение закончено';ui();player();
 }
 function run(){
   wakeAudio();
   if(state!=='pause'){time=0;scrollTo(0,0);speak('prep')}
-  state='run';phase=-2;last=performance.now();hold(true);ui();draw();raf=requestAnimationFrame(tick)}
-function pause(){cancelAnimationFrame(raf);hush();quiet();state='pause';hold(false);$('live').textContent='На паузе';ui()}
+  state='run';phase=-2;last=performance.now();hold(true);ui();draw();player();raf=requestAnimationFrame(tick)}
+function pause(){cancelAnimationFrame(raf);hush();quiet();state='pause';hold(false);$('live').textContent='На паузе';ui();player()}
 
 const bars=[...document.querySelectorAll('meta[name=theme-color]')].map(m=>[m,m.content]);
 function skin(){
@@ -258,7 +271,7 @@ function ui(){
 for(const id of['pace','mins'])$(id).addEventListener('click',e=>{const v=+e.target.dataset.v;if(!v)return;set[id]=v;save('priliv_set',set);state='idle';ui()});
 $('tech').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;set.tech=k;save('priliv_set',set);state='idle';ui()});
 $('snd').onclick=()=>{set.snd=!set.snd;save('priliv_set',set);wakeAudio();if(state==='run'&&time>=READY){const w=where(time-READY);tone(w.f,w.q)}ui()};
-$('voc').onclick=()=>{set.voice=!set.voice;save('priliv_set',set);wakeAudio();set.voice?speak('in'):quiet();ui()};
+$('voc').onclick=()=>{set.voice=!set.voice;save('priliv_set',set);wakeAudio();set.voice?speak('in'):quiet();ui();player()};
 $('vib').onclick=()=>{set.vib=!set.vib;save('priliv_set',set);if(set.vib)navigator.vibrate(60);ui()};
 $('go').onclick=()=>state==='run'?pause():run();
 $('stop').onclick=()=>finish(Math.max(0,time-READY));
