@@ -31,11 +31,11 @@ p{margin:0}
 fieldset{border:0;padding:0;margin:18px 0 0}
 legend{padding:0;margin-bottom:8px;font-weight:500}
 .row{display:flex;gap:8px}
-button{font:inherit;font-weight:500;color:var(--ink);min-height:46px;border-radius:14px;border:2px solid var(--ink);background:none;cursor:pointer;padding:0 8px;flex:1}
+button{font:inherit;font-weight:500;color:var(--ink);min-height:46px;border-radius:999px;border:2px solid var(--ink);background:none;cursor:pointer;padding:0 8px;flex:1}
 button[aria-pressed=true],#go{background:var(--ink);color:var(--bg)}
 button:focus-visible{outline:3px solid var(--dot);outline-offset:3px}
 fieldset:disabled{opacity:.45}fieldset:disabled button{cursor:default}
-.main{margin-top:16px}.main button{min-height:56px;font-size:18px}#go{flex:2}
+.main{margin-top:16px}.main button{min-height:56px;font-size:18px}.main #stop{flex:none;padding:0 22px}
 [hidden]{display:none!important}
 #log{margin-top:16px}#inst{margin-top:16px}#inst button{width:100%}#how{margin:12px 0 0;padding-left:22px}#how li{margin-top:4px}.note{font-size:14px;margin-top:8px}
 #about{background:var(--box)}
