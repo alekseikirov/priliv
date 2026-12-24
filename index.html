@@ -36,7 +36,7 @@ button{font:inherit;letter-spacing:inherit;font-weight:500;color:var(--ink);min-
 button[aria-pressed=true],#go{background:var(--ink);color:var(--bg)}
 button:focus-visible{outline:3px solid var(--dot);outline-offset:3px}
 fieldset:disabled{opacity:.45}fieldset:disabled button{cursor:default}
-#plan{margin-top:10px}.busy .main{margin-top:16px}.main button{min-height:56px;font-size:19px}
+#plan{margin-top:10px}#which{font-size:20px;font-weight:500;line-height:1.3}.busy .main{margin-top:16px}.main button{min-height:56px;font-size:19px}
 [hidden]{display:none!important}
 #log{margin-top:16px}#inst{margin-top:16px}#inst button{width:100%}#how{margin:12px 0 0;padding-left:22px}#how li{margin-top:4px}.note{font-size:15px;margin-top:8px}
 /* карточка с описаниями стоит по ширине колонки приложения */
@@ -58,6 +58,7 @@ article p+p{margin-top:8px}
 <div id="box" aria-hidden="true"><div class="face" id="dry"><b></b><i></i><span></span></div><div class="face" id="wet"><b></b><i></i><span></span></div><div id="dot"></div></div>
 <section>
 <h1 class="sr">Прилив</h1>
+<p id="which" hidden></p>
 <p id="sum" hidden></p>
 <div class="row main"><button id="go" type="button">Начать</button><button id="stop" type="button" hidden>Закончить</button></div>
 <fieldset id="setT"><legend>Техника</legend><div class="row" id="tech"></div><p id="plan"></p></fieldset>
@@ -155,12 +156,12 @@ async function speak(k){
 async function hold(on){try{if(on){const l=await navigator.wakeLock.request('screen');if(state==='run')lock=l;else l.release()}else{lock?.release();lock=null}}catch{}}
 
 function draw(){
-  const t=time-READY;
+  const t=time-READY,at=Math.max(0,t);
+  $('sum').textContent=`Цикл ${Math.floor(at/cycle())+1} из ${cycles()}, осталось ${mmss(Math.ceil(total()-at))}`;
   if(t<0){face('Приготовьтесь',Math.ceil(-t),'Выдохните');water(0,0);return}
   const{p,f,q}=where(t),e=ease((calm.matches?Math.floor(q):q)/f.s);
   water(mid(f.y,e),mid(f.x,e));
   face(f.n,Math.ceil(f.s-q),f.sub);
-  $('sum').textContent=`Цикл ${Math.floor(t/cycle())+1} из ${cycles()}, осталось ${mmss(Math.ceil(total()-t))}`;
   if(p!==phase){phase=p;cue(f,q);$('live').textContent=f.say||f.n}
 }
 function tick(now){
@@ -182,14 +183,14 @@ function finish(sec){
 function run(){
   wakeAudio();
   if(state!=='pause'){time=0;scrollTo(0,0);speak('prep')}
-  state='run';phase=-2;last=performance.now();hold(true);ui();raf=requestAnimationFrame(tick)}
+  state='run';phase=-2;last=performance.now();hold(true);ui();draw();raf=requestAnimationFrame(tick)}
 function pause(){cancelAnimationFrame(raf);hush();quiet();state='pause';hold(false);$('live').textContent='На паузе';ui()}
 
 function ui(){
   const busy=state==='run'||state==='pause';document.body.classList.toggle('busy',busy);
   $('setT').disabled=$('setP').disabled=$('setM').disabled=busy;$('setP').hidden=!TECH[set.tech].paced;$('tip').hidden=!!TECH[set.tech].nose;
   // точка нужна только там, где идёт по контуру; в остальных техниках уровень воды говорит то же самое
-  $('dot').hidden=!phases().some(f=>f.x[0]!==f.x[1])||(busy&&calm.matches);$('stop').hidden=$('sum').hidden=!busy;
+  $('dot').hidden=!phases().some(f=>f.x[0]!==f.x[1])||(busy&&calm.matches);$('stop').hidden=$('sum').hidden=$('which').hidden=!busy;$('which').textContent=TECH[set.tech].name;
   $('go').textContent={idle:'Начать',run:'Пауза',pause:'Продолжить',done:'Ещё раз'}[state];
   for(const[id,vals,key]of[['pace',[3,4,5,6],'pace'],['mins',[1,2,3,5,10],'mins']]){
     if(!$(id).children.length)$(id).innerHTML=vals.map(v=>`<button type="button" id="${id}${v}" data-v="${v}">${v}</button>`).join('');
